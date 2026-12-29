@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f1117">
+  <title>YachtTrack — Manual & Guide</title>
+  <style>
+    :root {
+      --bg: #0f1117; --panel: #171a23; --panel-2: #1e2230; --border: #2a2f42;
+      --text: #eef1f7; --muted: #98a2b8; --accent: #7c5cff; --accent-hover: #6a48f5;
+      --ok: #22c55e; --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.6; }
+    .topbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 13px max(20px, calc((100vw - 1120px) / 2)); background: rgba(15,17,23,.96); border-bottom: 1px solid var(--border); backdrop-filter: blur(10px); }
+    .topbar-actions, .language-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .topbar a { text-decoration: none; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); background: var(--panel-2); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+    .button:hover { border-color: var(--accent); }
+    .button.primary { border-color: var(--accent); background: var(--accent); color: white; }
+    .button.primary:hover { background: var(--accent-hover); }
+    .language-picker { padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: var(--panel); }
+    .language-picker button { border: 0; border-radius: 6px; padding: 6px 8px; background: transparent; color: var(--muted); font: inherit; font-size: 11px; font-weight: 750; cursor: pointer; }
+    .language-picker button[aria-pressed="true"] { background: var(--accent); color: white; }
+    button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid #a895ff; outline-offset: 3px; }
+    main { width: min(1120px, calc(100% - 40px)); margin: 0 auto; padding: 34px 0 50px; }
+    .hero { padding: 28px; margin-bottom: 18px; border: 1px solid var(--border); border-radius: 16px; background: linear-gradient(135deg, rgba(124,92,255,.18), rgba(23,26,35,.92) 56%); }
+    .eyebrow { margin: 0 0 8px; color: #b9aaff; font-size: 12px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(28px, 5vw, 42px); line-height: 1.15; letter-spacing: -.03em; }
+    .hero p:last-child { max-width: 760px; margin: 14px 0 0; color: var(--muted); }
+    .manual-section { margin: 16px 0; padding: 23px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--panel); }
+    h2 { margin: 0 0 14px; font-size: 20px; letter-spacing: -.015em; }
+    h3 { margin: 0 0 6px; font-size: 14px; }
+    p { margin: 0 0 10px; }
+    .intro, .muted { color: var(--muted); }
+    ol, ul { margin: 8px 0 0; padding-left: 23px; }
+    li { padding-left: 4px; margin: 7px 0; }
+    .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); gap: 10px; }
+    .module-card { padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); }
+    .module-card h3 { color: #c7baff; }
+    .module-card p { margin: 0; color: var(--muted); font-size: 13px; }
+    .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .info-card { padding: 15px; border: 1px solid var(--border); border-radius: 10px; background: var(--panel-2); }
+    .info-card h3 { margin-bottom: 8px; }
+    .note { margin-top: 13px; padding: 13px 15px; border-left: 3px solid var(--accent); border-radius: 5px; background: rgba(124,92,255,.1); color: var(--muted); }
+    .compliance { border-left-color: var(--ok); background: rgba(34,197,94,.08); }
+    details { margin: 9px 0; border: 1px solid var(--border); border-radius: 9px; background: var(--panel-2); }
+    summary { padding: 12px 14px; cursor: pointer; font-weight: 650; }
+    details p { padding: 0 14px 13px; margin: 0; color: var(--muted); font-size: 13px; }
+    footer { padding: 12px 0 0; color: var(--muted); text-align: center; font-size: 12px; }
+    @media(max-width:700px) {
+      .topbar { position: static; align-items: flex-start; flex-direction: column; padding: 12px 16px; }
+      .topbar-actions { width: 100%; justify-content: space-between; }
+      main { width: min(100% - 24px, 1120px); padding-top: 16px; }
+      .hero, .manual-section { padding: 18px; }
+      .language-picker { gap: 1px; }
+      .language-picker button { padding: 6px; }
+    }
+    @media print {
+      :root { color-scheme: light; }
+      body { min-height: 0; background: white !important; color: #111 !important; font-size: 10pt; }
+      .topbar, .no-print { display: none !important; }
+      main { width: 100%; margin: 0; padding: 0; }
+      .hero, .manual-section, .module-card, .info-card, details, .note { background: white !important; color: #111 !important; border-color: #aaa !important; box-shadow: none !important; }
+      .eyebrow, .module-card h3, .intro, .muted, .module-card p, details p, footer { color: #333 !important; }
+      .manual-section, .module-card, .info-card, details { break-inside: avoid; }
+      details:not([open]) > :not(summary) { display: block !important; }
+      details > summary { color: #111 !important; }
+      @page { margin: 16mm; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="button" href="index.html" id="backLink">← Back to YachtTrack</a>
+    <div class="topbar-actions">
+      <nav class="language-picker" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" data-lang="es" aria-pressed="false">ES</button>
+        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+        <button type="button" data-lang="tr" aria-pressed="false">TR</button>
+      </nav>
+      <button class="button primary" type="button" id="printButton">🖨️ Print / PDF</button>
+    </div>
+  </header>
+  <main id="manualContent"></main>
+  <script>
+    "use strict";
+    const STORAGE_KEY="yachttrack_manual_lang_v1";
+    const I18N={
+      en:{
+        title:"YachtTrack Manual",eyebrow:"Offline ship's logbook",intro:"A practical guide to keeping vessel, voyage, safety and port records with YachtTrack.",back:"Back to YachtTrack",print:"Print / PDF",language:"Language",
+        quickTitle:"Quick Start",quickIntro:"Set up your local logbook before your first voyage.",quick:[
+          "Open index.html in a modern browser. The main logbook works offline; the online map is an optional internet feature.",
+          "Choose EN, FR, ES, RU or TR from the language buttons. The selected language is remembered in this browser.",
+          "Open Settings & Backup, choose Create / link .json and grant access to a local yachttrack_data.json file for automatic file saving. You can also work with browser storage only.",
+          "Enter your vessel details in Vessel Profile and select Save profile. Start a voyage in Ship's Logbook, then add time-stamped position and observation entries."
+        ],
+        modulesTitle:"Core Modules Guide",modules:[
+          ["Dashboard","Review total distance, engine hours, latest recorded position, people aboard, approaching maintenance or document alerts, and recent logbook and radio activity."],
+          ["Ship's Logbook","Save each voyage's vessel, captain, departure and arrival details, then add timed navigation rows with coordinates, course, speed, weather, engine hours, distance and notes."],
+          ["GMDSS Radio Log","Record radio calls, tests and watches. Daily, weekly and monthly test buttons insert ready-made, colour-coded GMDSS test entries."],
+          ["Compass Observations","Record gyro, standard and true bearings. Compass error is calculated automatically from True − Gyro and True − Standard."],
+          ["Environmental Log","Record garbage, oily waste, bilge and other discharges or deliveries, including quantity, port receipt and description."],
+          ["Engine & Technical Log","Track equipment hours, fuel or oil, temperatures, pressures, work performed, faults and next service hours."],
+          ["Safety & Admin","Log drills, lifesaving equipment, insurance and documents. Expired and approaching validity dates appear as dashboard alerts."],
+          ["Cargo & Port Ops","Record port calls, arrival and departure times, berth, transit/customs/pilotage/provisions/cargo operations, fees and notes."],
+          ["Crew & Passengers","Maintain roles, identity and embarkation details, emergency contacts, and print a clean official crew/passenger list."],
+          ["Map & Route","Open the Esri ocean map with its OpenSeaMap overlay, add manual waypoints, import GPX tracks and routes, inspect detected stops, and calculate distances online or offline."],
+          ["Settings & Backup","Maintain the vessel profile, link a local JSON file for auto-save, manage JSON/CSV backups, load demo data or reset the app."]
+        ],
+        mapTitle:"Hybrid Map & Offline Route Tools",mapOnlineTitle:"Online map and GPX",mapOnline:[
+          "Open Map & Route. When connected, the Esri World Ocean base map and OpenSeaMap overlay load automatically; use Load online map if needed.",
+          "Click the map or enter coordinates to add manual waypoints. Their route is purple and dashed; an imported GPX route is drawn separately in green.",
+          "Import GPX reads track points first, then route points, then waypoints. Existing manual waypoints are preserved. The summary shows the GPX point count and distance.",
+          "For timestamped track points, the details at the bottom of Map & Route show track start/end (UTC), total elapsed time, and stops. A stop is inferred when points remain within 100 m of the cluster's first point for at least 5 minutes; arrival, departure, duration, coordinates and elevation are listed. Track segments are analyzed separately.",
+          "If the GPX has no usable timestamps, its points and coordinates/elevation are listed, but stop durations cannot be calculated. Download GPX includes imported point times/elevation as well as manual waypoints."
+        ],
+        mapOfflineTitle:"Offline use",mapOffline:[
+          "Online Esri and OpenSeaMap tiles require an internet connection. Without them, GPX details, manual coordinates, waypoints and the Haversine calculator remain available.",
+          "Use the manual latitude/longitude fields and Haversine calculator to measure a route offline.",
+          "A GPX file can be imported and analyzed offline. Its route line appears on the map when online map tiles are available."
+        ],
+        securityTitle:"Data Security & Backup",securityIntro:"YachtTrack stores your information locally; it does not require an account or send logbook records to a server.",security:[
+          "Browser storage (localStorage) keeps an offline copy in the current browser profile. Clearing browser data or changing computers can remove or hide that copy.",
+          "Link a local .json file with Create / link .json and grant permission to enable automatic file saving. A file beside index.html is not read automatically by the browser.",
+          "Use Download JSON backup regularly. Use Restore JSON backup to import it on this or another computer.",
+          "Export CSV (Excel) for spreadsheet use. Load Aegean demo voyage adds sample data; Reset all data permanently removes the current app data."
+        ],
+        printTitle:"Print / PDF & Compliance Note",printText:"Use Print / PDF in the top bar to print the current view. Use Print official list / PDF in Crew & Passengers for a clean list. In the browser print dialog, choose Save as PDF and check page orientation and margins.",
+        compliance:"YachtTrack is a digital voyage assistant for private yacht owners and captains. It is not a SOLAS-approved official electronic logbook and does not replace statutory records, applicable regulations, or the vessel's approved procedures.",
+        faqTitle:"Frequently Asked Questions",faq:[
+          ["Can I use YachtTrack offline?","Yes. Logbooks, records, backups, manual coordinates, Haversine distance calculations and GPX import/export work locally. Online map tiles require internet."],
+          ["How do I prevent data loss?","Keep browser storage enabled, link a local JSON file for auto-save where supported, and download periodic JSON backups. Do not rely on a single browser profile."],
+          ["How do I move my data to another computer?","Download a JSON backup, copy it to the other computer, open YachtTrack there, and use Restore JSON backup. Browser localStorage is not transferred automatically."],
+          ["What if the map does not load or shows blocked tiles?","Check your connection and try Load online map again. Map services can limit requests or be unavailable. Manual coordinates and distance tools remain usable offline."],
+          ["How are GPX stops and durations calculated?","Open Map & Route and import a GPX file. Timestamped track points staying within 100 m of the first point in a stop cluster for at least 5 minutes produce a stop row with arrival, departure, duration, coordinates and elevation. Without usable timestamps, points are listed but durations are unavailable. Download GPX also preserves imported timestamps and elevation."]
+        ],
+        footer:"YachtTrack — local-first vessel and voyage records."
+      },
+      fr:{
+        title:"Manuel YachtTrack",eyebrow:"Journal de bord hors ligne",intro:"Guide pratique pour gérer les informations du navire, les voyages, la sécurité et les escales avec YachtTrack.",back:"Retour à YachtTrack",print:"Imprimer / PDF",language:"Langue",
+        quickTitle:"Démarrage rapide",quickIntro:"Configurez votre journal local avant le premier voyage.",quick:[
+          "Ouvrez index.html dans un navigateur moderne. Le journal fonctionne hors ligne ; la carte en ligne nécessite une connexion.",
+          "Choisissez EN, FR, ES, RU ou TR. Le navigateur mémorise la langue sélectionnée.",
+          "Ouvrez Paramètres et sauvegarde, choisissez Créer / lier un fichier .json et autorisez l’accès à un fichier yachttrack_data.json local pour l’enregistrement automatique. Le stockage du navigateur seul reste possible.",
+          "Saisissez les informations du navire dans Profil du navire et enregistrez-les. Créez ensuite un voyage dans le Journal de bord et ajoutez les positions et observations horodatées."
+        ],
+        modulesTitle:"Guide des modules",modules:[
+          ["Tableau de bord","Consultez les distances, heures moteur, dernière position, personnes à bord, alertes de maintenance ou de documents et dernières activités radio et navigation."],
+          ["Journal de bord","Enregistrez le navire, le capitaine et les ports de départ et d’arrivée, puis ajoutez les heures, coordonnées, cap, vitesse, météo, heures moteur, distances et observations."],
+          ["Journal radio GMDSS","Consignez les appels, essais et quarts radio. Les boutons quotidiens, hebdomadaires et mensuels ajoutent des essais GMDSS prédéfinis et colorés."],
+          ["Observations compas","Saisissez les relèvements gyro, standard et vrai. Les erreurs sont calculées automatiquement par Vrai − Gyro et Vrai − Standard."],
+          ["Journal environnemental","Consignez les déchets, résidus huileux, eaux de cale et autres rejets ou livraisons, avec quantité, reçu portuaire et description."],
+          ["Machine et technique","Suivez les heures des équipements, le carburant ou l’huile, les températures, pressions, travaux, pannes et prochaines échéances."],
+          ["Sécurité et administratif","Consignez les exercices, équipements de sauvetage, assurances et documents. Les échéances proches ou dépassées apparaissent dans le tableau de bord."],
+          ["Cargaison et escales","Enregistrez les arrivées, départs, postes, opérations de transit, douane, pilotage, approvisionnement ou cargaison, frais et remarques."],
+          ["Équipage et passagers","Gérez les rôles, identités, embarquements, contacts d’urgence et imprimez une liste officielle propre."],
+          ["Carte et itinéraire","Ouvrez la carte océanique Esri et sa couche OpenSeaMap, ajoutez des points manuels, importez des traces/routes GPX, consultez les arrêts détectés et calculez les distances en ligne ou hors ligne."],
+          ["Paramètres et sauvegarde","Gérez le profil du navire, liez un fichier JSON local pour l’enregistrement automatique, gérez les sauvegardes JSON/CSV et les données de démonstration, ou réinitialisez l’application."]
+        ],
+        mapTitle:"Carte hybride et outils hors ligne",mapOnlineTitle:"Carte en ligne et GPX",mapOnline:[
+          "Ouvrez Carte et itinéraire. Avec une connexion, le fond océanique Esri et la couche OpenSeaMap se chargent automatiquement ; utilisez Charger la carte en ligne si nécessaire.",
+          "Cliquez sur la carte ou saisissez des coordonnées pour ajouter des points manuels. Leur route est violette et en pointillés ; la route GPX importée est affichée séparément en vert.",
+          "L’import GPX privilégie les points de trace, puis les points de route, puis les waypoints. Les points manuels existants sont conservés. Le résumé indique le nombre de points GPX et la distance.",
+          "Pour les points de trace horodatés, les détails en bas du module Carte et itinéraire affichent le début/la fin (UTC), la durée totale et les arrêts. Un arrêt est détecté si les points restent à moins de 100 m du premier point du groupe pendant au moins 5 minutes ; arrivée, départ, durée, coordonnées et altitude sont listés. Les segments de trace sont analysés séparément.",
+          "Sans horodatage exploitable, les points GPX, leurs coordonnées et leur altitude sont listés, mais la durée des arrêts ne peut pas être calculée. L’export GPX conserve les heures/altitudes importées et les waypoints manuels."
+        ],
+        mapOfflineTitle:"Utilisation hors ligne",mapOffline:[
+          "Les tuiles Esri et OpenSeaMap nécessitent une connexion. Sans elles, les détails GPX, les coordonnées manuelles, les waypoints et le calculateur Haversine restent disponibles.",
+          "Saisissez latitude/longitude et utilisez le calculateur Haversine pour mesurer une route hors ligne.",
+          "Un fichier GPX peut être importé et analysé hors ligne. Sa ligne apparaît sur la carte lorsque les tuiles en ligne sont disponibles."
+        ],
+        securityTitle:"Sécurité des données et sauvegarde",securityIntro:"YachtTrack conserve les données localement, sans compte et sans envoyer le journal à un serveur.",security:[
+          "Le stockage du navigateur (localStorage) conserve une copie dans le profil actuel. L’effacement des données du navigateur ou un changement d’ordinateur peut la supprimer ou la rendre inaccessible.",
+          "Liez un fichier .json local avec Créer / lier un fichier .json et accordez l’autorisation pour activer l’enregistrement automatique. Le navigateur ne lit pas automatiquement un fichier voisin d’index.html.",
+          "Téléchargez régulièrement une sauvegarde JSON. Utilisez Restaurer JSON sur cet ordinateur ou un autre.",
+          "Exportez un CSV pour un tableur. Charger le voyage Égée ajoute des exemples ; Tout réinitialiser supprime définitivement les données actuelles."
+        ],
+        printTitle:"Impression / PDF et conformité",printText:"Utilisez Imprimer / PDF dans la barre supérieure pour imprimer la vue courante. Dans Équipage et passagers, utilisez Imprimer la liste officielle / PDF. Dans la fenêtre d’impression, choisissez Enregistrer au format PDF et vérifiez l’orientation et les marges.",
+        compliance:"YachtTrack est un assistant numérique de voyage destiné aux propriétaires de yachts privés et aux capitaines. Il ne constitue pas un journal électronique officiel approuvé SOLAS et ne remplace ni les registres réglementaires ni les procédures approuvées du navire.",
+        faqTitle:"Questions fréquentes",faq:[
+          ["Puis-je utiliser YachtTrack hors ligne ?","Oui. Les journaux, sauvegardes, coordonnées manuelles, calculs Haversine et import/export GPX fonctionnent localement. Les fonds de carte en ligne nécessitent une connexion."],
+          ["Comment éviter la perte de données ?","Conservez le stockage du navigateur, liez un fichier JSON local pour l’enregistrement automatique si disponible et téléchargez régulièrement des sauvegardes. Ne dépendez pas d’un seul profil de navigateur."],
+          ["Comment transférer mes données sur un autre ordinateur ?","Téléchargez une sauvegarde JSON, copiez-la sur l’autre ordinateur, ouvrez YachtTrack puis restaurez la sauvegarde. localStorage n’est pas transféré automatiquement."],
+          ["Que faire si la carte ne charge pas ou affiche des tuiles bloquées ?","Vérifiez la connexion et relancez Charger la carte en ligne. Les services de cartes peuvent limiter les requêtes ou être indisponibles. Les coordonnées et calculs manuels restent accessibles."],
+          ["Comment les arrêts et durées GPX sont-ils calculés ?","Ouvrez Carte et itinéraire et importez un GPX. Les points de trace horodatés restant à moins de 100 m du premier point d’un groupe pendant au moins 5 minutes créent un arrêt avec arrivée, départ, durée, coordonnées et altitude. Sans horodatage exploitable, les points sont listés sans durée. L’export GPX conserve aussi les heures et altitudes importées."]
+        ],
+        footer:"YachtTrack — données locales du navire et des voyages."
+      },
+      es:{
+        title:"Manual de YachtTrack",eyebrow:"Diario de navegación sin conexión",intro:"Guía práctica para gestionar el barco, los viajes, la seguridad y las escalas con YachtTrack.",back:"Volver a YachtTrack",print:"Imprimir / PDF",language:"Idioma",
+        quickTitle:"Inicio rápido",quickIntro:"Configura tu diario local antes del primer viaje.",quick:[
+          "Abre index.html en un navegador moderno. El diario funciona sin conexión; el mapa en línea necesita Internet.",
+          "Elige EN, FR, ES, RU o TR. El navegador recuerda el idioma seleccionado.",
+          "Abre Ajustes y copia de seguridad, elige Crear / vincular .json y concede acceso a un archivo yachttrack_data.json local para guardar automáticamente. También puedes usar solo el almacenamiento del navegador.",
+          "Introduce los datos del barco en Perfil del barco y guarda. Después crea un viaje en el Diario de navegación y añade posiciones y observaciones con hora."
+        ],
+        modulesTitle:"Guía de módulos",modules:[
+          ["Panel","Consulta distancia, horas de motor, última posición, personas a bordo, alertas de mantenimiento/documentación y actividad reciente de radio y navegación."],
+          ["Diario de navegación","Guarda barco, capitán y puertos de salida y llegada; añade filas con hora, coordenadas, rumbo, velocidad, tiempo, motor, distancia y notas."],
+          ["Diario de radio GMDSS","Registra llamadas, pruebas y guardias. Los botones diarios, semanales y mensuales añaden pruebas GMDSS predefinidas y codificadas por color."],
+          ["Observaciones de brújula","Registra demoras giroscópicas, estándar y verdaderas. El error se calcula automáticamente como Verdadera − Gyro y Verdadera − Estándar."],
+          ["Registro ambiental","Registra basura, residuos oleosos, aguas de sentina y otras descargas o entregas, con cantidad, recibo portuario y descripción."],
+          ["Motor y técnica","Controla horas de equipos, combustible o aceite, temperaturas, presiones, trabajos, averías y próxima revisión."],
+          ["Seguridad y administración","Registra ejercicios, equipos salvavidas, seguros y documentos. Los vencimientos próximos o caducados aparecen en el panel."],
+          ["Carga y operaciones portuarias","Registra llegadas, salidas, atraques, tránsito, aduanas, práctico, remolcador, provisiones, carga, tarifas y notas."],
+          ["Tripulación y pasajeros","Gestiona roles, identidad, embarque, contactos de emergencia e imprime una lista oficial clara."],
+          ["Mapa y ruta","Abre el mapa oceánico de Esri con la capa OpenSeaMap, añade puntos manuales, importa tracks/rutas GPX, consulta paradas detectadas y calcula distancias con o sin conexión."],
+          ["Ajustes y copia de seguridad","Administra el perfil del barco, vincula un JSON local para guardado automático y gestiona copias JSON/CSV y datos de demostración, o restablece la aplicación."]
+        ],
+        mapTitle:"Mapa híbrido y herramientas de ruta sin conexión",mapOnlineTitle:"Mapa en línea y GPX",mapOnline:[
+          "Abre Mapa y ruta. Con conexión, el mapa oceánico Esri y la capa OpenSeaMap se cargan automáticamente; usa Cargar mapa en línea si es necesario.",
+          "Haz clic en el mapa o introduce coordenadas para añadir puntos manuales. Su ruta es morada discontinua; la ruta GPX importada se muestra aparte en verde.",
+          "La importación GPX prioriza los puntos de track, después los de ruta y por último los waypoints. Se conservan los puntos manuales. El resumen muestra el número de puntos GPX y la distancia.",
+          "Con puntos de track con hora, al final de Mapa y ruta se muestran inicio/fin (UTC), duración total y paradas. Se detecta una parada si los puntos permanecen a menos de 100 m del primero del grupo durante al menos 5 minutos; se listan llegada, salida, duración, coordenadas y elevación. Los segmentos se analizan por separado.",
+          "Sin marcas de tiempo utilizables, se listan los puntos GPX, sus coordenadas y elevación, pero no se puede calcular la duración de las paradas. Descargar GPX conserva las horas/elevaciones importadas y los puntos manuales."
+        ],
+        mapOfflineTitle:"Uso sin conexión",mapOffline:[
+          "Los mosaicos Esri y OpenSeaMap requieren Internet. Sin ellos, siguen disponibles los detalles GPX, las coordenadas manuales, los waypoints y la calculadora Haversine.",
+          "Usa los campos de latitud/longitud y la calculadora Haversine para medir rutas sin conexión.",
+          "Puedes importar y analizar un GPX sin conexión. Su línea aparece en el mapa cuando los mosaicos en línea estén disponibles."
+        ],
+        securityTitle:"Seguridad y copias de datos",securityIntro:"YachtTrack guarda la información localmente; no necesita cuenta ni envía el diario a un servidor.",security:[
+          "El almacenamiento del navegador (localStorage) conserva una copia en el perfil actual. Borrar los datos del navegador o cambiar de equipo puede eliminarla o dejarla inaccesible.",
+          "Vincula un archivo .json local con Crear / vincular .json y concede permiso para activar el guardado automático. El navegador no lee automáticamente un JSON junto a index.html.",
+          "Descarga copias JSON periódicamente. Usa Restaurar JSON para importarlas en este equipo u otro.",
+          "Exporta CSV para hojas de cálculo. Cargar viaje de demostración añade ejemplos; Restablecer todos los datos los elimina permanentemente."
+        ],
+        printTitle:"Impresión / PDF y cumplimiento",printText:"Usa Imprimir / PDF en la barra superior para imprimir la vista actual. En Tripulación y pasajeros, usa Imprimir lista oficial / PDF. En el diálogo, elige Guardar como PDF y revisa orientación y márgenes.",
+        compliance:"YachtTrack es un asistente digital de navegación para propietarios de yates privados y capitanes. No es un diario electrónico oficial aprobado por SOLAS ni sustituye los registros reglamentarios o procedimientos aprobados del buque.",
+        faqTitle:"Preguntas frecuentes",faq:[
+          ["¿Puedo usar YachtTrack sin conexión?","Sí. Los diarios, copias, coordenadas manuales, cálculos Haversine e importación/exportación GPX funcionan localmente. Los mosaicos de mapas necesitan conexión."],
+          ["¿Cómo evito perder datos?","Mantén el almacenamiento del navegador, vincula un JSON local para guardado automático si está disponible y descarga copias periódicas. No dependas de un único perfil."],
+          ["¿Cómo traslado mis datos a otro equipo?","Descarga una copia JSON, cópiala al otro equipo, abre YachtTrack y restaura la copia. localStorage no se transfiere automáticamente."],
+          ["¿Qué hago si el mapa no carga o muestra mosaicos bloqueados?","Comprueba la conexión y vuelve a cargar el mapa. Los servicios pueden limitar solicitudes o no estar disponibles. Las herramientas manuales siguen funcionando."],
+          ["¿Cómo se calculan las paradas y duraciones GPX?","Abre Mapa y ruta e importa un GPX. Los puntos de track con hora que permanecen a menos de 100 m del primero del grupo durante al menos 5 minutos generan una fila con llegada, salida, duración, coordenadas y elevación. Sin marcas de tiempo utilizables, se listan los puntos sin duración. Descargar GPX conserva también las horas y elevaciones importadas."]
+        ],
+        footer:"YachtTrack — registros locales del barco y sus viajes."
+      },
+      ru:{
+        title:"Руководство YachtTrack",eyebrow:"Судовой журнал офлайн",intro:"Практическое руководство по ведению записей о судне, рейсах, безопасности и портах в YachtTrack.",back:"Назад в YachtTrack",print:"Печать / PDF",language:"Язык",
+        quickTitle:"Быстрый старт",quickIntro:"Настройте локальный журнал перед первым рейсом.",quick:[
+          "Откройте index.html в современном браузере. Журнал работает офлайн; онлайн-карта требует подключения к интернету.",
+          "Выберите EN, FR, ES, RU или TR. Браузер запомнит выбранный язык.",
+          "Откройте Настройки и резервное копирование, выберите Создать / подключить .json и разрешите доступ к локальному файлу yachttrack_data.json для автосохранения. Можно использовать только хранилище браузера.",
+          "Заполните Профиль судна и сохраните его. Затем создайте рейс в Судовом журнале и добавляйте записи с координатами, временем и наблюдениями."
+        ],
+        modulesTitle:"Руководство по модулям",modules:[
+          ["Обзор","Показывает общий путь, часы двигателя, последнюю позицию, людей на борту, предупреждения о документах и ТО, последние записи журнала и радио."],
+          ["Судовой журнал","Сохраняйте судно, капитана, порты отправления и прибытия, затем добавляйте строки с временем, координатами, курсом, скоростью, погодой, двигателем, расстоянием и заметками."],
+          ["Радиожурнал GMDSS","Записывайте радиообмен, проверки и вахты. Кнопки ежедневных, еженедельных и ежемесячных проверок добавляют готовые цветные записи GMDSS."],
+          ["Наблюдения компаса","Вводите истинные, гироскопические и стандартные пеленги. Ошибка рассчитывается автоматически: истинный − гироскопический и истинный − стандартный."],
+          ["Экологический журнал","Записывайте мусор, нефтесодержащие отходы, льяльную воду и другие сбросы или сдачи с количеством и портовой квитанцией."],
+          ["Механизмы и техника","Учитывайте часы оборудования, топливо и масло, температуру, давление, работы, неисправности и срок следующего обслуживания."],
+          ["Безопасность и документы","Записывайте учения, спасательное оборудование, страховки и документы. Просроченные и близкие сроки отображаются в обзоре."],
+          ["Груз и портовые операции","Учитывайте прибытия, отходы, причалы, транзит, таможню, лоцмана, буксир, снабжение, груз, сборы и заметки."],
+          ["Экипаж и пассажиры","Ведите роли, удостоверения, даты посадки, экстренные контакты и печатайте официальный список."],
+          ["Карта и маршрут","Откройте океаническую карту Esri со слоем OpenSeaMap, добавляйте точки, импортируйте треки/маршруты GPX, просматривайте остановки и рассчитывайте расстояния онлайн или офлайн."],
+          ["Настройки и копии","Настраивайте профиль судна, подключайте локальный JSON для автосохранения, управляйте копиями JSON/CSV и демонстрационными данными, при необходимости сбрасывайте приложение."]
+        ],
+        mapTitle:"Гибридная карта и офлайн-инструменты маршрута",mapOnlineTitle:"Онлайн-карта и GPX",mapOnline:[
+          "Откройте раздел «Карта и маршрут». При подключении автоматически загружаются океаническая карта Esri и слой OpenSeaMap; при необходимости нажмите «Загрузить онлайн-карту».",
+          "Щёлкните по карте или введите координаты, чтобы добавить точки вручную. Их маршрут фиолетовый пунктирный; импортированный GPX отображается отдельной зелёной линией.",
+          "При импорте GPX сначала используются точки трека, затем маршрута, затем waypoints. Ручные точки сохраняются. Сводка показывает число точек GPX и расстояние.",
+          "Для точек трека со временем внизу раздела «Карта и маршрут» отображаются начало/конец (UTC), общее время и остановки. Остановка определяется, если точки остаются в пределах 100 м от первой точки группы не менее 5 минут; отображаются прибытие, отправление, длительность, координаты и высота. Сегменты трека анализируются отдельно.",
+          "Если в GPX нет подходящих отметок времени, точки, координаты и высота перечисляются, но длительность остановок вычислить нельзя. Экспорт GPX сохраняет импортированные отметки времени/высоты и ручные точки."
+        ],
+        mapOfflineTitle:"Работа офлайн",mapOffline:[
+          "Тайлы Esri и OpenSeaMap требуют интернета. Без них доступны детали GPX, ручные координаты, точки маршрута и калькулятор Haversine.",
+          "Вводите широту/долготу и используйте Haversine для расчёта маршрута офлайн.",
+          "GPX можно импортировать и анализировать офлайн. Линия появится на карте после загрузки онлайн-тайлов."
+        ],
+        securityTitle:"Защита данных и резервное копирование",securityIntro:"YachtTrack хранит информацию локально, не требует учётной записи и не отправляет журнал на сервер.",security:[
+          "Хранилище браузера (localStorage) сохраняет копию в текущем профиле. Очистка данных браузера или смена компьютера может удалить или скрыть её.",
+          "Подключите локальный .json через Создать / подключить .json и разрешите доступ для автосохранения. Браузер не читает автоматически JSON рядом с index.html.",
+          "Регулярно скачивайте JSON-копию. Используйте Восстановить JSON для импорта на этом или другом компьютере.",
+          "Экспортируйте CSV для таблиц. Загрузка демонстрационного рейса добавляет примеры; Сбросить все данные безвозвратно удаляет текущие записи."
+        ],
+        printTitle:"Печать / PDF и соответствие требованиям",printText:"Нажмите Печать / PDF в верхней панели, чтобы распечатать текущий раздел. Для списка экипажа используйте Печать официального списка / PDF. В окне печати выберите Сохранить как PDF и проверьте ориентацию и поля.",
+        compliance:"YachtTrack — цифровой помощник для частных владельцев яхт и капитанов. Это не официальный электронный журнал, одобренный SOLAS, и он не заменяет обязательные записи, нормативы или утверждённые процедуры судна.",
+        faqTitle:"Частые вопросы",faq:[
+          ["Можно ли работать офлайн?","Да. Журналы, копии, ручные координаты, расчёт Haversine и импорт/экспорт GPX работают локально. Тайлы онлайн-карты требуют подключения."],
+          ["Как избежать потери данных?","Не очищайте хранилище браузера, подключите локальный JSON для автосохранения, если функция доступна, и регулярно скачивайте резервные копии."],
+          ["Как перенести данные на другой компьютер?","Скачайте JSON-копию, перенесите её на другой компьютер, откройте YachtTrack и восстановите копию. localStorage автоматически не переносится."],
+          ["Что делать, если карта не загружается или показывает заблокированные тайлы?","Проверьте интернет и повторите загрузку карты. Сервисы могут ограничивать запросы или быть недоступны. Ручные инструменты остаются доступными."],
+          ["Как рассчитываются остановки и их длительность в GPX?","Откройте «Карта и маршрут» и импортируйте GPX. Точки трека со временем, остающиеся в пределах 100 м от первой точки группы не менее 5 минут, формируют строку с прибытием, отправлением, длительностью, координатами и высотой. Без подходящих отметок времени точки перечисляются без длительности. Экспорт GPX сохраняет время и высоту."]
+        ],
+        footer:"YachtTrack — локальные записи о судне и рейсах."
+      },
+      tr:{
+        title:"YachtTrack Kullanım Kılavuzu",eyebrow:"Çevrimdışı gemi seyir defteri",intro:"YachtTrack ile tekne, sefer, emniyet ve liman kayıtlarını tutmak için pratik kılavuz.",back:"YachtTrack'e dön",print:"Yazdır / PDF",language:"Dil",
+        quickTitle:"Hızlı Başlangıç",quickIntro:"İlk seyirden önce yerel defterinizi hazırlayın.",quick:[
+          "index.html dosyasını güncel bir tarayıcıda açın. Seyir defteri çevrimdışı çalışır; çevrimiçi harita için internet gerekir.",
+          "EN, FR, ES, RU veya TR dilini seçin. Tarayıcı seçiminizi hatırlar.",
+          "Ayarlar ve Yedekleme bölümünde Yeni .json oluştur / bağlan seçeneğini kullanıp yerel yachttrack_data.json dosyasına erişim izni verin; böylece dosyaya otomatik kayıt yapılır. Yalnızca tarayıcı depolamasıyla da çalışabilirsiniz.",
+          "Tekne profiline bilgilerinizi girip kaydedin. Ardından Seyir Defteri'nde sefer oluşturun ve saatli konum/gözlem satırları ekleyin."
+        ],
+        modulesTitle:"Temel Modüller",modules:[
+          ["Genel Durum","Toplam mesafe ve motor saatini, son konumu, gemideki kişileri, yaklaşan bakım/belge uyarılarını ve son seyir/telsiz kayıtlarını gösterir."],
+          ["Seyir Defteri","Tekne, kaptan, kalkış-varış limanları ve sefer üst bilgilerini kaydedin; saat, koordinat, rota, hız, hava, motor, mesafe ve not içeren satırlar ekleyin."],
+          ["GMDSS Telsiz Defteri","Telsiz görüşmelerini, testleri ve vardiyaları kaydedin. Günlük, haftalık ve aylık butonlar hazır renk kodlu GMDSS test satırları ekler."],
+          ["Pusula Gözlemleri","Cayro, standart ve hakiki kerterizleri kaydedin. Hakiki − Cayro ve Hakiki − Standart pusula hataları otomatik hesaplanır."],
+          ["Çevre Kayıtları","Çöp, yağlı atık, sintine ve diğer tahliye/teslim işlemlerini miktar, liman fişi ve açıklamayla kaydedin."],
+          ["Makine ve Teknik","Ekipman saatlerini, yakıt/yağı, sıcaklık ve basıncı, yapılan işlemleri, arızaları ve sonraki bakım saatini izleyin."],
+          ["Güvenlik ve İdari","Talimleri, can kurtarma ekipmanını, sigorta ve belgeleri kaydedin. Süresi yaklaşan veya geçenler Genel Durum'da uyarı verir."],
+          ["Yük ve Liman İşlemleri","Liman giriş-çıkışını, rıhtımı, transit/gümrük/kılavuz/römorkör/kumanya/yük işlemlerini, ücretleri ve notları kaydedin."],
+          ["Mürettebat ve Yolcular","Rolleri, kimlik ve biniş bilgilerini, acil durum iletişimlerini tutun; resmî listeyi temiz biçimde yazdırın."],
+          ["Harita ve Rota","Esri okyanus haritasını OpenSeaMap katmanıyla açın, manuel rota noktaları ekleyin, GPX iz/rotası yükleyin, algılanan durakları inceleyin ve çevrimiçi/çevrimdışı mesafe hesaplayın."],
+          ["Ayarlar ve Yedekleme","Tekne profilini yönetin, otomatik kayıt için yerel JSON bağlayın; JSON/CSV yedeklerini ve demo verilerini yönetin veya uygulamayı sıfırlayın."]
+        ],
+        mapTitle:"Hibrit Harita ve Çevrimdışı Rota Araçları",mapOnlineTitle:"Çevrimiçi harita ve GPX",mapOnline:[
+          "Harita ve Rota'yı açın. İnternet varsa Esri World Ocean haritası ve OpenSeaMap katmanı otomatik yüklenir; gerekirse Çevrimiçi haritayı yükle'ye basın.",
+          "Manuel rota noktası eklemek için haritaya tıklayın veya koordinatları girin. Manuel rota mor kesikli; içe aktarılan GPX rotası ayrı yeşil çizgiyle gösterilir.",
+          "GPX içe aktarımında önce iz noktaları, sonra rota noktaları, ardından waypoint'ler kullanılır. Manuel noktalar korunur. Özet, GPX nokta sayısını ve mesafeyi gösterir.",
+          "Zaman damgalı izlerde rota başlangıç/bitişi (UTC), toplam süre ve duraklar Harita ve Rota modülünün en altında gösterilir. Noktalar bir grubun ilk noktasına 100 m içinde en az 5 dakika kalırsa durak algılanır; varış, ayrılış, süre, koordinat ve rakım listelenir. İz segmentleri ayrı değerlendirilir.",
+          "Kullanılabilir zaman damgası yoksa GPX noktaları, koordinatları ve rakımı listelenir ancak durak süresi hesaplanamaz. GPX dışa aktarımı içe alınan zaman/rakım bilgilerini ve manuel noktaları korur."
+        ],
+        mapOfflineTitle:"Çevrimdışı kullanım",mapOffline:[
+          "Esri ve OpenSeaMap harita döşemeleri internet gerektirir. Harita yokken de GPX ayrıntıları, manuel koordinatlar, rota noktaları ve Haversine hesaplayıcısı kullanılabilir.",
+          "Harita olmadan rota ölçmek için enlem-boylam alanlarını ve Haversine hesaplayıcısını kullanın.",
+          "GPX çevrimdışıyken içe aktarılıp analiz edilebilir. Rota çizgisi çevrimiçi harita yüklendiğinde görünür."
+        ],
+        securityTitle:"Veri Güvenliği ve Yedekleme",securityIntro:"YachtTrack verileri yerel saklar; hesap açmayı gerektirmez ve seyir kayıtlarını sunucuya göndermez.",security:[
+          "Tarayıcı depolaması (localStorage) geçerli tarayıcı profilinde bir kopya tutar. Tarayıcı verilerini temizlemek veya bilgisayar değiştirmek bu kopyayı silebilir ya da görünmez yapabilir.",
+          "Otomatik kayıt için Yeni .json oluştur / bağlan ile yerel .json dosyasını bağlayıp izin verin. Tarayıcı, index.html yanındaki dosyayı kendiliğinden okumaz.",
+          "Düzenli olarak JSON yedeği indirin. Bu veya başka bilgisayarda JSON yedeğini yükle seçeneğini kullanın.",
+          "Tablolar için CSV dışa aktarın. Ege seyri demo verisi örnek kayıt ekler; Tüm verileri sıfırla mevcut kayıtları kalıcı siler."
+        ],
+        printTitle:"Yazdırma / PDF ve Uygunluk Notu",printText:"Geçerli bölümü yazdırmak için üst çubuktaki Yazdır / PDF'yi kullanın. Mürettebat ve Yolcular bölümündeki Resmî listeyi yazdır / PDF seçeneği temiz liste verir. Yazdırma penceresinde PDF olarak kaydet'i seçip sayfa yönü ve kenar boşluklarını kontrol edin.",
+        compliance:"YachtTrack, özel yat sahipleri ve kaptanlar için dijital seyir asistanıdır. SOLAS onaylı resmî elektronik jurnal değildir; ticari gemilerde zorunlu kayıtların, mevzuatın veya onaylı gemi prosedürlerinin yerine geçmez.",
+        faqTitle:"Sık Sorulan Sorular",faq:[
+          ["YachtTrack çevrimdışı kullanılabilir mi?","Evet. Defterler, yedekler, manuel koordinatlar, Haversine hesaplaması ve GPX içe/dışa aktarımı yerel çalışır. Çevrimiçi harita katmanları internet ister."],
+          ["Veri kaybını nasıl önlerim?","Tarayıcı depolamasını koruyun, destekleniyorsa otomatik kayıt için yerel JSON bağlayın ve düzenli yedek indirin. Tek bir tarayıcı profiline güvenmeyin."],
+          ["Verilerimi başka bilgisayara nasıl taşırım?","JSON yedeği indirin, diğer bilgisayara kopyalayın, YachtTrack'i açıp JSON yedeğini yükleyin. localStorage otomatik taşınmaz."],
+          ["Harita yüklenmez veya engelli döşemeler gösterirse ne yapmalıyım?","İnternet bağlantısını kontrol edip Çevrimiçi haritayı yükle'yi tekrar deneyin. Harita servisleri istekleri sınırlayabilir veya kullanılamayabilir. Manuel koordinat ve mesafe araçları çalışmaya devam eder."],
+          ["GPX durakları ve süreleri nasıl hesaplanır?","Harita ve Rota'yı açıp GPX yükleyin. Zaman damgalı iz noktaları bir grubun ilk noktasına 100 m içinde en az 5 dakika kalırsa varış, ayrılış, süre, koordinat ve rakımı içeren durak satırı oluşturulur. Kullanılabilir zaman damgası yoksa noktalar listelenir, süre hesaplanamaz. GPX dışa aktarımı zaman ve rakım bilgisini de korur."]
+        ],
+        footer:"YachtTrack — tekne ve sefer kayıtları yerel olarak saklanır."
+      }
+    };
+    const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    let language="en";
+    function renderManual() {
+      const copy=I18N[language],openFaq=[...document.querySelectorAll("#manualContent details")].map(item=>item.open);
+      document.documentElement.lang=language;document.title=copy.title;
+      const back=document.getElementById("backLink");back.textContent=`← ${copy.back}`;back.setAttribute("aria-label",copy.back);
+      document.getElementById("printButton").textContent=`🖨️ ${copy.print}`;
+      document.querySelector(".language-picker").setAttribute("aria-label",copy.language);
+      document.querySelectorAll(".language-picker button").forEach(button=>{
+        button.setAttribute("aria-pressed",String(button.dataset.lang===language));
+      });
+      document.getElementById("manualContent").innerHTML=`
+        <section class="hero"><p class="eyebrow">${escapeHTML(copy.eyebrow)}</p><h1>${escapeHTML(copy.title)}</h1><p>${escapeHTML(copy.intro)}</p></section>
+        <section class="manual-section"><h2>${escapeHTML(copy.quickTitle)}</h2><p class="intro">${escapeHTML(copy.quickIntro)}</p><ol>${copy.quick.map(item=>`<li>${escapeHTML(item)}</li>`).join("")}</ol></section>
+        <section class="manual-section"><h2>${escapeHTML(copy.modulesTitle)}</h2><div class="module-grid">${copy.modules.map(([title,description])=>`<article class="module-card"><h3>${escapeHTML(title)}</h3><p>${escapeHTML(description)}</p></article>`).join("")}</div></section>
+        <section class="manual-section"><h2>${escapeHTML(copy.mapTitle)}</h2><div class="split"><article class="info-card"><h3>${escapeHTML(copy.mapOnlineTitle)}</h3><ol>${copy.mapOnline.map(item=>`<li>${escapeHTML(item)}</li>`).join("")}</ol></article><article class="info-card"><h3>${escapeHTML(copy.mapOfflineTitle)}</h3><ul>${copy.mapOffline.map(item=>`<li>${escapeHTML(item)}</li>`).join("")}</ul></article></div></section>
+        <section class="manual-section"><h2>${escapeHTML(copy.securityTitle)}</h2><p class="intro">${escapeHTML(copy.securityIntro)}</p><ul>${copy.security.map(item=>`<li>${escapeHTML(item)}</li>`).join("")}</ul></section>
+        <section class="manual-section"><h2>${escapeHTML(copy.printTitle)}</h2><p>${escapeHTML(copy.printText)}</p><p class="note compliance">${escapeHTML(copy.compliance)}</p></section>
+        <section class="manual-section"><h2>${escapeHTML(copy.faqTitle)}</h2>${copy.faq.map(([question,answer],index)=>`<details${openFaq[index]?" open":""}><summary>${escapeHTML(question)}</summary><p>${escapeHTML(answer)}</p></details>`).join("")}</section>
+        <footer>${escapeHTML(copy.footer)}</footer>`;
+    }
+    document.addEventListener("click",event=>{
+      const button=event.target.closest("[data-lang]");
+      if(button&&I18N[button.dataset.lang]){
+        language=button.dataset.lang;
+        try { localStorage.setItem(STORAGE_KEY,language); }
+        catch(error) { console.error("Could not save manual language preference:",error); }
+        renderManual();
+      }
+      if(event.target.closest("#printButton"))window.print();
+    });
+    try {
+      const savedLanguage=localStorage.getItem(STORAGE_KEY);
+      if(I18N[savedLanguage])language=savedLanguage;
+    } catch(error) { console.error("Could not read manual language preference:",error); }
+    renderManual();
+  </script>
+</body>
+</html>
