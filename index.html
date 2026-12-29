@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <title>YachtTrack — Live Interactive Demo</title>
+  <style>
+    :root {
+      --bg: #0f1117; --panel: #171a23; --panel-2: #1e2230; --border: #2a2f42;
+      --text: #eef1f7; --muted: #98a2b8; --accent: #7c5cff; --accent-hover: #6a48f5;
+      --ok: #22c55e; --warn: #f59e0b; --danger: #ef4444; --blue: #3b82f6; --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { min-height: 100vh; display: flex; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    aside { width: 250px; flex: 0 0 250px; background: var(--panel); border-right: 1px solid var(--border); padding: 18px 12px; display: flex; flex-direction: column; gap: 5px; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 7px 9px 15px; margin-bottom: 7px; border-bottom: 1px solid var(--border); }
+    .brand-badge { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: linear-gradient(135deg, var(--accent), #38bdf8); font-size: 19px; }
+    .brand h1 { font-size: 16px; letter-spacing: .2px; }
+    .brand small { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+    .lang-box { display: flex; gap: 4px; padding: 0 3px 12px; border-bottom: 1px solid var(--border); margin-bottom: 5px; }
+    .lang-btn { flex: 1; cursor: pointer; padding: 5px 0; background: var(--panel-2); color: var(--muted); border: 1px solid var(--border); border-radius: 6px; font-size: 10px; font-weight: 700; }
+    .lang-btn.active { background: var(--accent); color: white; border-color: var(--accent); }
+    .nav-btn { width: 100%; display: flex; align-items: center; gap: 9px; text-align: left; padding: 10px 11px; border: 0; border-radius: 8px; color: var(--muted); background: transparent; font-size: 13px; cursor: pointer; }
+    .nav-btn:hover { color: var(--text); background: var(--panel-2); }
+    .nav-btn.active { background: rgba(124,92,255,.2); color: white; }
+    .side-footer { margin-top: auto; border-top: 1px solid var(--border); padding-top: 12px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .file-box { border: 1px solid var(--border); border-radius: 9px; background: var(--panel-2); padding: 9px; margin-bottom: 8px; }
+    .file-box strong { color: var(--text); overflow-wrap: anywhere; display: block; }
+    .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); margin-right: 5px; }
+    .dot.linked { background: var(--ok); }
+    main { flex: 1; min-width: 0; padding: 23px 27px; overflow: auto; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 19px; }
+    .topbar h2 { font-size: 22px; }
+    .topbar p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .actions a { text-decoration: none; }
+    .btn { border: 0; border-radius: 8px; padding: 9px 13px; background: var(--accent); color: #fff; cursor: pointer; font-weight: 600; font-size: 12px; }
+    .btn:hover { background: var(--accent-hover); }
+    .btn-ghost { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    .btn-ghost:hover { background: #262b3d; }
+    .btn-danger { background: rgba(239,68,68,.17); border: 1px solid rgba(239,68,68,.4); color: #ff9a9a; }
+    .btn-ok { background: rgba(34,197,94,.16); border: 1px solid rgba(34,197,94,.35); color: #7be5a0; }
+    .btn-blue { background: rgba(59,130,246,.17); border: 1px solid rgba(59,130,246,.4); color: #9bc5ff; }
+    .btn-warn { background: rgba(245,158,11,.17); border: 1px solid rgba(245,158,11,.4); color: #ffda82; }
+    .btn-sm { padding: 5px 8px; font-size: 11px; }
+    .card, .stat { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 15px; }
+    .card h3 { font-size: 14px; margin-bottom: 12px; }
+    .card p.help { color: var(--muted); font-size: 12px; margin: -4px 0 12px; line-height: 1.5; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); gap: 12px; margin-bottom: 15px; }
+    .stat .label { font-size: 11px; color: var(--muted); }
+    .stat .value { font-size: 23px; font-weight: 700; margin-top: 7px; overflow-wrap: anywhere; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(175px,1fr)); gap: 11px; }
+    label { display: block; color: var(--muted); font-size: 11px; margin-bottom: 5px; }
+    input, select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 8px 10px; color: var(--text); font: inherit; font-size: 12px; outline: none; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    textarea { min-height: 58px; resize: vertical; }
+    .table-wrap { overflow: auto; }
+    table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { white-space: nowrap; color: var(--muted); font-weight: 600; font-size: 11px; }
+    td { overflow-wrap: anywhere; }
+    .badge { display: inline-block; border-radius: 999px; padding: 3px 8px; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .b-ok { color: #86efac; background: rgba(34,197,94,.17); }
+    .b-warn { color: #fde68a; background: rgba(245,158,11,.18); }
+    .b-danger { color: #fca5a5; background: rgba(239,68,68,.2); }
+    .notice { display: none; border: 1px solid rgba(245,158,11,.45); color: #ffdc91; background: rgba(245,158,11,.1); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 12px; white-space: pre-wrap; }
+    .notice.error { border-color: rgba(239,68,68,.45); color: #ffaaaa; background: rgba(239,68,68,.1); }
+    .demo-banner { background: linear-gradient(90deg, rgba(124,92,255,.22), rgba(56,189,248,.16)); border: 1px solid rgba(124,92,255,.45); border-radius: 10px; padding: 10px 14px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--text); }
+    .demo-banner strong { color: #c4b5fd; }
+    .view { display: none; } .view.active { display: block; }
+    .module-nav { max-height: calc(100vh - 210px); overflow-y: auto; }
+    .form-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .inline-form { display: flex; align-items: end; gap: 8px; flex-wrap: wrap; }
+    .inline-form > div { flex: 1; min-width: 140px; }
+    .test-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 13px; }
+    .muted { color: var(--muted); }
+    .map-panel { height: 380px; border: 1px solid var(--border); border-radius: 9px; overflow: hidden; background: var(--panel-2); display: grid; place-items: center; color: var(--muted); }
+    #map { width: 100%; height: 100%; }
+    .map-placeholder { max-width: 500px; padding: 25px; text-align: center; line-height: 1.6; }
+    .error-text { color: #ff9a9a; font-size: 12px; margin-top: 8px; }
+    .calc-result { color: #c4b5fd; font-weight: 700; font-size: 14px; padding: 8px 0; }
+    .small { font-size: 11px; }
+    @media(max-width:850px) {
+      body { display: block; }
+      aside { width: 100%; padding: 10px; border: 0; border-bottom: 1px solid var(--border); }
+      .brand, .side-footer { display: none; }
+      .lang-box { border: 0; padding-bottom: 5px; }
+      .module-nav { display: flex; overflow: auto; max-height: none; gap: 4px; }
+      .nav-btn { width: auto; flex: 0 0 auto; white-space: nowrap; padding: 9px; }
+      main { padding: 16px; }
+    }
+    @media print {
+      :root { color-scheme: light; }
+      body, main { display: block; overflow: visible; background: white !important; color: #111 !important; padding: 0 !important; }
+      aside, .no-print, .form-card, .test-buttons, .map-panel, .notice { display: none !important; }
+      .view { display: none !important; } .view.active { display: block !important; }
+      .card, .stat { background: white !important; color: #111 !important; border: 1px solid #aaa; box-shadow: none; break-inside: avoid; }
+      .card h3, th, td, label, p, .muted { color: #111 !important; }
+      table { font-size: 9pt; } th, td { border-color: #bbb; }
+      .topbar { margin: 0 0 12px; } .topbar h2 { font-size: 18pt; }
+      input, select, textarea { color: #111 !important; border: 0; padding: 0; }
+      @page { margin: 15mm; }
+    }
+  </style>
+</head>
+<body>
+  <aside>
+    <div class="brand">
+      <div class="brand-badge">⚓</div>
+      <div><h1 id="brandName">YachtTrack</h1><small data-i18n="tagline">Offline ship's logbook</small></div>
+    </div>
+    <div class="lang-box" aria-label="Language">
+      <button class="lang-btn" data-lang="en">EN</button><button class="lang-btn" data-lang="fr">FR</button>
+      <button class="lang-btn" data-lang="es">ES</button><button class="lang-btn" data-lang="ru">RU</button><button class="lang-btn" data-lang="tr">TR</button>
+    </div>
+    <div class="module-nav">
+      <button class="nav-btn active" data-view="dashboard">📊 <span data-i18n="nav_dashboard">Dashboard</span></button>
+      <button class="nav-btn" data-view="logbook">🧭 <span data-i18n="nav_logbook">Ship's Logbook</span></button>
+      <button class="nav-btn" data-view="radio">📻 <span data-i18n="nav_radio">GMDSS Radio Log</span></button>
+      <button class="nav-btn" data-view="compass">🧭 <span data-i18n="nav_compass">Compass Observations</span></button>
+      <button class="nav-btn" data-view="environment">♻️ <span data-i18n="nav_environment">Environmental Log</span></button>
+      <button class="nav-btn" data-view="engine">⚙️ <span data-i18n="nav_engine">Engine & Technical</span></button>
+      <button class="nav-btn" data-view="safety">🛟 <span data-i18n="nav_safety">Safety & Admin</span></button>
+      <button class="nav-btn" data-view="port">⚓ <span data-i18n="nav_port">Cargo & Port Ops</span></button>
+      <button class="nav-btn" data-view="people">👥 <span data-i18n="nav_people">Crew & Passengers</span></button>
+      <button class="nav-btn" data-view="map">🗺️ <span data-i18n="nav_map">Map & Route</span></button>
+      <button class="nav-btn" data-view="settings">⚙️ <span data-i18n="nav_settings">Settings & Backup</span></button>
+    </div>
+    <div class="side-footer">
+      <div class="file-box"><div><span class="dot" id="fileDot"></span><span id="fileStatus">Browser storage</span></div>
+        <strong id="fileName">No file linked</strong><button class="btn btn-ok btn-sm no-print" style="width:100%;margin-top:8px" data-action="link-file" data-i18n="link_file">💾 Link JSON file</button></div>
+      <span data-i18n="offline_badge">100% local data · Offline ready</span>
+    </div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <div><h2 id="pageTitle">Dashboard</h2><p id="pageSub">Vessel status and recent activity</p></div>
+      <div class="actions no-print"><a class="btn btn-ghost" href="Manual.html" data-i18n="manual_link">Manual / Guide</a><button class="btn btn-ghost" data-action="print" data-i18n="print_pdf">🖨️ Print / PDF</button></div>
+    </div>
+    <div id="appNotice" class="notice" role="status"></div>
+    <div class="demo-banner no-print">
+      <div><strong>🚀 Live Demo Mode:</strong> Pre-loaded with sample Aegean voyage data. All changes stay in your browser.</div>
+      <div class="actions">
+        <button class="btn btn-ghost btn-sm" data-action="demo">↺ Reset Demo Data</button>
+        <a class="btn btn-blue btn-sm" href="Manual.html">📖 Manual</a>
+      </div>
+    </div>
+    <section id="view-dashboard" class="view active"></section>
+    <section id="view-logbook" class="view"></section>
+    <section id="view-radio" class="view"></section>
+    <section id="view-compass" class="view"></section>
+    <section id="view-environment" class="view"></section>
+    <section id="view-engine" class="view"></section>
+    <section id="view-safety" class="view"></section>
+    <section id="view-port" class="view"></section>
+    <section id="view-people" class="view"></section>
+    <section id="view-map" class="view"></section>
+    <section id="view-settings" class="view"></section>
+  </main>
+  <script>
+    "use strict";
+    const I18N = {
+      en: {
+        tagline:"Offline ship's logbook",offline_badge:"100% local data · Offline ready",nav_dashboard:"Dashboard",nav_logbook:"Ship's Logbook",nav_radio:"GMDSS Radio Log",nav_compass:"Compass Observations",nav_environment:"Environmental Log",nav_engine:"Engine & Technical",nav_safety:"Safety & Admin",nav_port:"Cargo & Port Ops",nav_people:"Crew & Passengers",nav_settings:"Settings & Backup",print_pdf:"🖨️ Print / PDF",save:"Save record",clear:"Clear",edit:"Edit",delete:"Delete",cancel:"Cancel",actions:"Actions",no_records:"No records yet.",add_entry:"Add entry",save_header:"Save voyage",select_voyage:"Select voyage",overview:"Voyage details",entries:"Log entries",radio_header:"Radio log header",periodic_tests:"Periodic GMDSS tests",daily_test:"Daily tests",weekly_test:"Weekly tests",monthly_test:"Monthly tests",test_added:"Periodic test records added.",compass_error:"Calculated compass error",true_gyro:"True − Gyro",true_standard:"True − Standard",dashboard_sub:"Vessel status, compliance and recent activity",total_nm:"Total distance (NM)",engine_hours:"Total engine hours",last_position:"Last recorded position",people_aboard:"Crew / passengers aboard",upcoming_alerts:"Upcoming maintenance / document alerts",recent_logbook:"Recent voyage entries",recent_radio:"Recent radio records",no_position:"No position recorded",no_alerts:"No upcoming alerts",active_people:"Active people",expired:"Expired",due_soon:"Due soon",current:"Current",days:"days",link_file:"💾 Link JSON file",file_browser:"Browser storage",file_none:"No file linked",file_linked:"Auto-save active",file_permission:"File linked; grant file access again to resume auto-save.",settings_sub:"Vessel profile, map, data file and backups",vessel_profile:"Vessel profile",vessel_name:"Vessel name",flag:"Flag",imo_mmsi:"IMO / MMSI",call_sign:"Call Sign",registration:"Registration / license no.",home_port:"Home port",loa:"Length overall (LOA, m)",currency:"Currency",save_settings:"Save profile",map_route:"Hybrid map & route planner",map_help:"Online map loads only when requested and connected. Manual coordinates, distance and GPX export work offline.",load_map:"Load online map",locate:"Show my location",add_waypoint:"Add waypoint",latitude:"Latitude",longitude:"Longitude",waypoints:"Waypoints",route_distance:"Route distance",download_gpx:"Download GPX",manual_calc:"Offline Haversine calculator",from_lat:"From latitude",from_lon:"From longitude",to_lat:"To latitude",to_lon:"To longitude",calculate:"Calculate",map_offline:"Map is unavailable offline; manual route tools remain available.",map_error:"Could not load the online map. Check connection and try again.",geolocation_error:"Could not determine your location.",backup:"Data management & backup",file_help:"Link a local .json file for auto-save (File System Access API; Chromium browsers). Browser storage remains the offline fallback.",create_file:"Create / link .json",open_file:"Open .json",unlink_file:"Unlink file",export_json:"Download JSON backup",import_json:"Restore JSON backup",export_csv:"Export CSV (Excel)",demo_data:"Load Aegean demo voyage",reset_data:"Reset all data",confirm_reset:"Permanently delete all YachtTrack data?",import_error:"Invalid backup file. It was not loaded.",saved:"Saved.",confirm_delete:"Delete this record?",boat:"Boat",registration_no:"Registration no.",date:"Date",captain:"Captain",departure_port:"Departure port",departure_time:"Departure time",arrival_port:"Arrival port",crew_count:"Crew count",weather_source:"Weather source",weather_time:"Weather report time",time:"Time",lat:"Latitude",lon:"Longitude",course:"CAP / Course °",speed:"Speed (kn)",wind_dir:"Wind direction",wind_kn:"Wind (kn)",sea_visibility:"Sea / visibility",barometer:"Barometer (hPa)",sailing_hours:"Sailing hours",distance_nm:"Distance (NM)",notes:"Observations & notes",vessel:"Vessel",call_sign_field:"Call Sign",mmsi:"MMSI",page_no:"Page no.",voyage_from:"Voyage from",voyage_to:"Voyage to",time_utc:"Time (UTC)",from_station:"From station / freq. / channel / sat.",to_station:"To station / freq. / channel / sat.",summary:"Conversation / test summary",signature:"Signature / watch",radio_type:"Type",routine:"Routine",safety:"Safety",urgency:"Urgency",distress:"Distress",test:"Test",compass_date:"Date",gmt:"GMT",position:"Position (Lat / Long)",ship_head:"Ship's head",gyro:"Gyro",standard:"Standard",steering:"Steering",bearing:"Bearing reference",true_bearing:"True bearing °",gyro_bearing:"Gyro bearing °",standard_bearing:"Standard bearing °",object:"Observed object",sun:"Sun",star:"Star",lighthouse:"Lighthouse",other:"Other",category:"Category",plastic:"Plastic",food:"Food waste",oily:"Oily waste",bilge:"Bilge water",grey:"Grey water",black:"Black water",operation:"Operation",delivery:"Delivered ashore",discharge:"Discharged",disposal:"Disposed",quantity:"Quantity",unit:"Unit",receipt:"Port receipt no. / description",equipment:"Equipment",main_engine:"Main engine",generator:"Generator",watermaker:"Watermaker",hours:"Running hours",fuel_oil:"Fuel / oil added (L)",temp_pressure:"Temperature / pressure notes",work_summary:"Work / fault / maintenance summary",next_service:"Next service at (hours)",record_type:"Record type",fire:"Fire drill",mob:"Man overboard",abandon:"Abandon ship drill",liferaft:"Liferaft",extinguisher:"Fire extinguisher",flares:"Flares",insurance:"Insurance",document:"Document",valid_until:"Valid until",status_note:"Status / notes",port_name:"Port name",in_time:"Arrival date / time",out_time:"Departure date / time",berth:"Berth / mooring",transit:"Transit log",customs:"Customs",pilot:"Pilot",tug:"Tug",provisions:"Provisions",cargo:"Cargo",fee:"Fee",currency_field:"Currency",role:"Role",crew_role:"Crew",passenger_role:"Passenger",name:"Full name",nationality:"Nationality",passport:"Passport / ID no.",birth:"Date of birth",join_date:"Embarkation date",join_port:"Embarkation port",leave_date:"Disembarkation date",leave_port:"Disembarkation port",emergency:"Emergency contact",official_list:"Official crew & passenger list",print_list:"Print official list / PDF",linked_file:"Linked file",not_linked:"Not linked",last_save:"Last save",select:"Select",logbook:"Ship's Logbook",radio:"GMDSS Radio Log",compass:"Compass Observations",environment:"Environmental Log",engine:"Engine & Technical Log",safety_module:"Safety, Drills & Admin",port:"Cargo & Port Operations",people:"Crew & Passenger List",settings:"Settings & Backup",sailing:"Sailing",motor:"Motor",course_speed:"Course / speed",log_entry_added:"Log entry added.",no_voyage:"Save or select a voyage before adding log entries.",map_ready:"Map loaded. Click the map to add route waypoints.",daily:"Daily",weekly:"Weekly",monthly:"Monthly",inmarsat:"Inmarsat-C",batteries:"Batteries",vhf_dsc:"VHF / MF / HF DSC",weekly_radio:"Weekly GMDSS radio checks",sart:"SART",hand_vhf:"Handheld VHF",battery_connections:"Battery connections"
+      },
+      fr: {
+        tagline:"Journal de bord hors ligne",offline_badge:"Données locales · prêt hors ligne",nav_dashboard:"Tableau de bord",nav_logbook:"Journal de bord",nav_radio:"Journal radio GMDSS",nav_compass:"Observations compas",nav_environment:"Journal environnemental",nav_engine:"Machine et technique",nav_safety:"Sécurité et administratif",nav_port:"Cargaison et escales",nav_people:"Équipage et passagers",nav_settings:"Paramètres et sauvegarde",print_pdf:"🖨️ Imprimer / PDF",save:"Enregistrer",clear:"Effacer",edit:"Modifier",delete:"Supprimer",cancel:"Annuler",actions:"Actions",no_records:"Aucun enregistrement.",add_entry:"Ajouter une entrée",save_header:"Enregistrer le voyage",select_voyage:"Choisir un voyage",overview:"Détails du voyage",entries:"Entrées du journal",radio_header:"En-tête radio",periodic_tests:"Essais périodiques GMDSS",daily_test:"Essais quotidiens",weekly_test:"Essais hebdomadaires",monthly_test:"Essais mensuels",test_added:"Essais périodiques ajoutés.",compass_error:"Erreur de compas calculée",true_gyro:"Vrai − Gyro",true_standard:"Vrai − Standard",dashboard_sub:"État du navire, conformité et activité récente",total_nm:"Distance totale (NM)",engine_hours:"Heures moteur totales",last_position:"Dernière position",people_aboard:"Équipage / passagers à bord",upcoming_alerts:"Alertes maintenance / documents",recent_logbook:"Dernières entrées de navigation",recent_radio:"Derniers messages radio",no_position:"Aucune position",no_alerts:"Aucune alerte à venir",active_people:"Personnes à bord",expired:"Expiré",due_soon:"À échéance",current:"Valide",days:"jours",link_file:"💾 Lier un fichier JSON",file_browser:"Stockage navigateur",file_none:"Aucun fichier lié",file_linked:"Sauvegarde auto active",file_permission:"Fichier lié ; autorisez à nouveau l'accès pour reprendre la sauvegarde.",settings_sub:"Profil du navire, carte, fichier et sauvegardes",vessel_profile:"Profil du navire",vessel_name:"Nom du navire",flag:"Pavillon",imo_mmsi:"IMO / MMSI",call_sign:"Indicatif d'appel",registration:"Immatriculation",home_port:"Port d'attache",loa:"Longueur hors tout (m)",currency:"Devise",save_settings:"Enregistrer le profil",map_route:"Carte hybride et itinéraire",map_help:"La carte en ligne se charge sur demande avec une connexion. Coordonnées, calcul de distance et GPX fonctionnent hors ligne.",load_map:"Charger la carte en ligne",locate:"Afficher ma position",add_waypoint:"Ajouter le point",latitude:"Latitude",longitude:"Longitude",waypoints:"Points de route",route_distance:"Distance de route",download_gpx:"Télécharger GPX",manual_calc:"Calculateur Haversine hors ligne",from_lat:"Latitude départ",from_lon:"Longitude départ",to_lat:"Latitude arrivée",to_lon:"Longitude arrivée",calculate:"Calculer",map_offline:"Carte indisponible hors ligne ; les outils manuels restent disponibles.",map_error:"Chargement de la carte impossible. Vérifiez la connexion.",geolocation_error:"Position introuvable.",backup:"Gestion des données et sauvegarde",file_help:"Liez un fichier .json local pour la sauvegarde auto (API File System Access). Le stockage navigateur reste disponible.",create_file:"Créer / lier .json",open_file:"Ouvrir .json",unlink_file:"Délier",export_json:"Télécharger la sauvegarde JSON",import_json:"Restaurer JSON",export_csv:"Exporter CSV (Excel)",demo_data:"Charger le voyage Égée",reset_data:"Tout réinitialiser",confirm_reset:"Supprimer définitivement toutes les données YachtTrack ?",import_error:"Fichier de sauvegarde invalide. Import annulé.",saved:"Enregistré.",confirm_delete:"Supprimer cet enregistrement ?",boat:"Navire",registration_no:"N° d'immatriculation",date:"Date",captain:"Capitaine",departure_port:"Port de départ",departure_time:"Heure de départ",arrival_port:"Port d'arrivée",crew_count:"Effectif",weather_source:"Source météo",weather_time:"Heure météo",time:"Heure",lat:"Latitude",lon:"Longitude",course:"CAP / Route °",speed:"Vitesse (nd)",wind_dir:"Direction du vent",wind_kn:"Vent (nd)",sea_visibility:"Mer / visibilité",barometer:"Baromètre (hPa)",sailing_hours:"Heures de voile",distance_nm:"Distance (NM)",notes:"Observations et notes",vessel:"Navire",call_sign_field:"Indicatif d'appel",mmsi:"MMSI",page_no:"N° de page",voyage_from:"Départ",voyage_to:"Destination",time_utc:"Heure (UTC)",from_station:"Station source / fréquence / canal / satellite",to_station:"Station destinataire / fréquence / canal / satellite",summary:"Résumé de l'échange / essai",signature:"Signature / quart",radio_type:"Type",routine:"Routine",safety:"Sécurité",urgency:"Urgence",distress:"Détresse",test:"Essai",compass_date:"Date",gmt:"GMT",position:"Position (Lat / Long)",ship_head:"Cap du navire",gyro:"Gyro",standard:"Standard",steering:"Gouvernail",bearing:"Référence du relèvement",true_bearing:"Relèvement vrai °",gyro_bearing:"Relèvement gyro °",standard_bearing:"Relèvement standard °",object:"Objet observé",sun:"Soleil",star:"Étoile",lighthouse:"Phare",other:"Autre",category:"Catégorie",plastic:"Plastique",food:"Déchets alimentaires",oily:"Déchets huileux",bilge:"Eaux de cale",grey:"Eaux grises",black:"Eaux noires",operation:"Opération",delivery:"Remise à terre",discharge:"Rejet",disposal:"Élimination",quantity:"Quantité",unit:"Unité",receipt:"N° reçu portuaire / description",equipment:"Équipement",main_engine:"Moteur principal",generator:"Générateur",watermaker:"Dessalinisateur",hours:"Heures de fonctionnement",fuel_oil:"Carburant / huile ajouté (L)",temp_pressure:"Notes température / pression",work_summary:"Travaux / panne / maintenance",next_service:"Prochaine maintenance à (h)",record_type:"Type d'enregistrement",fire:"Exercice incendie",mob:"Homme à la mer",abandon:"Exercice d'abandon",liferaft:"Radeau de sauvetage",extinguisher:"Extincteur",flares:"Fusées",insurance:"Assurance",document:"Document",valid_until:"Valide jusqu'au",status_note:"État / notes",port_name:"Nom du port",in_time:"Date / heure d'arrivée",out_time:"Date / heure de départ",berth:"Quai / mouillage",transit:"Transit",customs:"Douane",pilot:"Pilote",tug:"Remorqueur",provisions:"Avitaillement",cargo:"Cargaison",fee:"Frais",currency_field:"Devise",role:"Rôle",crew_role:"Équipage",passenger_role:"Passager",name:"Nom complet",nationality:"Nationalité",passport:"Passeport / pièce d'identité",birth:"Date de naissance",join_date:"Date d'embarquement",join_port:"Port d'embarquement",leave_date:"Date de débarquement",leave_port:"Port de débarquement",emergency:"Contact d'urgence",official_list:"Liste officielle équipage et passagers",print_list:"Imprimer la liste officielle / PDF",linked_file:"Fichier lié",not_linked:"Non lié",last_save:"Dernière sauvegarde",select:"Choisir",logbook:"Journal de bord",radio:"Journal radio GMDSS",compass:"Observations compas",environment:"Journal environnemental",engine:"Journal machine et technique",safety_module:"Sécurité, exercices et administratif",port:"Opérations portuaires et cargaison",people:"Liste équipage et passagers",settings:"Paramètres et sauvegarde",sailing:"Voile",motor:"Moteur",course_speed:"Cap / vitesse",log_entry_added:"Entrée ajoutée.",no_voyage:"Enregistrez ou choisissez un voyage avant d'ajouter une entrée.",map_ready:"Carte chargée. Cliquez pour ajouter des points.",daily:"Quotidien",weekly:"Hebdomadaire",monthly:"Mensuel",inmarsat:"Inmarsat-C",batteries:"Batteries",vhf_dsc:"DSC VHF / MF / HF",weekly_radio:"Contrôles radio GMDSS hebdomadaires",sart:"SART",hand_vhf:"VHF portatif",battery_connections:"Connexions batteries"
+      },
+      es: {
+        tagline:"Diario de navegación sin conexión",offline_badge:"Datos locales · listo sin conexión",nav_dashboard:"Panel",nav_logbook:"Diario de navegación",nav_radio:"Diario de radio GMDSS",nav_compass:"Observaciones de compás",nav_environment:"Registro ambiental",nav_engine:"Motor y técnica",nav_safety:"Seguridad y administración",nav_port:"Carga y operaciones portuarias",nav_people:"Tripulación y pasajeros",nav_settings:"Ajustes y copias",print_pdf:"🖨️ Imprimir / PDF",save:"Guardar registro",clear:"Limpiar",edit:"Editar",delete:"Eliminar",cancel:"Cancelar",actions:"Acciones",no_records:"Aún no hay registros.",add_entry:"Añadir registro",save_header:"Guardar viaje",select_voyage:"Seleccionar viaje",overview:"Datos del viaje",entries:"Entradas del diario",radio_header:"Datos del diario de radio",periodic_tests:"Pruebas GMDSS periódicas",daily_test:"Pruebas diarias",weekly_test:"Pruebas semanales",monthly_test:"Pruebas mensuales",test_added:"Pruebas periódicas añadidas.",compass_error:"Error de compás calculado",true_gyro:"Verdadero − Giro",true_standard:"Verdadero − Estándar",dashboard_sub:"Estado del buque, cumplimiento y actividad reciente",total_nm:"Distancia total (NM)",engine_hours:"Horas totales de motor",last_position:"Última posición registrada",people_aboard:"Tripulación / pasajeros a bordo",upcoming_alerts:"Alertas de mantenimiento / documentos",recent_logbook:"Últimas entradas de navegación",recent_radio:"Últimos registros de radio",no_position:"Sin posición registrada",no_alerts:"Sin alertas próximas",active_people:"Personas a bordo",expired:"Vencido",due_soon:"Próximo a vencer",current:"Vigente",days:"días",link_file:"💾 Vincular archivo JSON",file_browser:"Almacenamiento del navegador",file_none:"Sin archivo vinculado",file_linked:"Autoguardado activo",file_permission:"Archivo vinculado; conceda acceso para reanudar el autoguardado.",settings_sub:"Perfil del buque, mapa, archivo y copias de seguridad",vessel_profile:"Perfil del buque",vessel_name:"Nombre del buque",flag:"Bandera",imo_mmsi:"IMO / MMSI",call_sign:"Indicativo",registration:"Matrícula / licencia",home_port:"Puerto base",loa:"Eslora total (m)",currency:"Moneda",save_settings:"Guardar perfil",map_route:"Mapa híbrido y rutas",map_help:"El mapa en línea se carga a petición y con conexión. Coordenadas, distancia y GPX funcionan sin conexión.",load_map:"Cargar mapa en línea",locate:"Mostrar mi ubicación",add_waypoint:"Añadir punto",latitude:"Latitud",longitude:"Longitud",waypoints:"Puntos de ruta",route_distance:"Distancia de ruta",download_gpx:"Descargar GPX",manual_calc:"Calculadora Haversine sin conexión",from_lat:"Latitud de origen",from_lon:"Longitud de origen",to_lat:"Latitud de destino",to_lon:"Longitud de destino",calculate:"Calcular",map_offline:"Mapa no disponible sin conexión; las herramientas manuales siguen disponibles.",map_error:"No se pudo cargar el mapa. Compruebe la conexión.",geolocation_error:"No se pudo determinar la ubicación.",backup:"Gestión y copia de datos",file_help:"Vincule un archivo .json local para autoguardar (API File System Access). El almacenamiento del navegador sigue disponible.",create_file:"Crear / vincular .json",open_file:"Abrir .json",unlink_file:"Desvincular",export_json:"Descargar copia JSON",import_json:"Restaurar JSON",export_csv:"Exportar CSV (Excel)",demo_data:"Cargar viaje de demo del Egeo",reset_data:"Borrar todos los datos",confirm_reset:"¿Eliminar permanentemente todos los datos de YachtTrack?",import_error:"Archivo de copia no válido. No se importó.",saved:"Guardado.",confirm_delete:"¿Eliminar este registro?",boat:"Buque",registration_no:"N.º de matrícula",date:"Fecha",captain:"Capitán",departure_port:"Puerto de salida",departure_time:"Hora de salida",arrival_port:"Puerto de llegada",crew_count:"Tripulación",weather_source:"Fuente meteorológica",weather_time:"Hora del informe",time:"Hora",lat:"Latitud",lon:"Longitud",course:"CAP / Rumbo °",speed:"Velocidad (kn)",wind_dir:"Dirección del viento",wind_kn:"Viento (kn)",sea_visibility:"Mar / visibilidad",barometer:"Barómetro (hPa)",sailing_hours:"Horas de vela",distance_nm:"Distancia (NM)",notes:"Observaciones y notas",vessel:"Buque",call_sign_field:"Indicativo",mmsi:"MMSI",page_no:"N.º de página",voyage_from:"Origen",voyage_to:"Destino",time_utc:"Hora (UTC)",from_station:"Estación origen / frec. / canal / satélite",to_station:"Estación destino / frec. / canal / satélite",summary:"Resumen de comunicación / prueba",signature:"Firma / guardia",radio_type:"Tipo",routine:"Rutinaria",safety:"Seguridad",urgency:"Urgencia",distress:"Socorro",test:"Prueba",compass_date:"Fecha",gmt:"GMT",position:"Posición (Lat / Long)",ship_head:"Proa del buque",gyro:"Giro",standard:"Estándar",steering:"Gobierno",bearing:"Referencia de demora",true_bearing:"Demora verdadera °",gyro_bearing:"Demora giroscópica °",standard_bearing:"Demora estándar °",object:"Objeto observado",sun:"Sol",star:"Estrella",lighthouse:"Faro",other:"Otro",category:"Categoría",plastic:"Plástico",food:"Residuos alimentarios",oily:"Residuos oleosos",bilge:"Agua de sentina",grey:"Aguas grises",black:"Aguas negras",operation:"Operación",delivery:"Entrega en tierra",discharge:"Descarga",disposal:"Eliminación",quantity:"Cantidad",unit:"Unidad",receipt:"N.º recibo / descripción",equipment:"Equipo",main_engine:"Motor principal",generator:"Generador",watermaker:"Desalinizadora",hours:"Horas de funcionamiento",fuel_oil:"Combustible / aceite añadido (L)",temp_pressure:"Notas de temperatura / presión",work_summary:"Trabajo / avería / mantenimiento",next_service:"Próximo servicio a (h)",record_type:"Tipo de registro",fire:"Ejercicio de incendio",mob:"Hombre al agua",abandon:"Ejercicio de abandono",liferaft:"Balsa salvavidas",extinguisher:"Extintor",flares:"Bengalas",insurance:"Seguro",document:"Documento",valid_until:"Válido hasta",status_note:"Estado / notas",port_name:"Nombre del puerto",in_time:"Fecha / hora de llegada",out_time:"Fecha / hora de salida",berth:"Muelle / amarre",transit:"Tránsito",customs:"Aduanas",pilot:"Práctico",tug:"Remolcador",provisions:"Provisiones",cargo:"Carga",fee:"Coste",currency_field:"Moneda",role:"Función",crew_role:"Tripulación",passenger_role:"Pasajero",name:"Nombre completo",nationality:"Nacionalidad",passport:"Pasaporte / documento",birth:"Fecha de nacimiento",join_date:"Fecha de embarque",join_port:"Puerto de embarque",leave_date:"Fecha de desembarque",leave_port:"Puerto de desembarque",emergency:"Contacto de emergencia",official_list:"Lista oficial de tripulación y pasajeros",print_list:"Imprimir lista oficial / PDF",linked_file:"Archivo vinculado",not_linked:"No vinculado",last_save:"Último guardado",select:"Seleccionar",logbook:"Diario de navegación",radio:"Diario de radio GMDSS",compass:"Observaciones de compás",environment:"Registro ambiental",engine:"Diario de motor y técnica",safety_module:"Seguridad, ejercicios y administración",port:"Operaciones portuarias y carga",people:"Lista de tripulación y pasajeros",settings:"Ajustes y copias",sailing:"Vela",motor:"Motor",course_speed:"Rumbo / velocidad",log_entry_added:"Entrada añadida.",no_voyage:"Guarde o seleccione un viaje antes de añadir entradas.",map_ready:"Mapa cargado. Pulse en él para añadir puntos.",daily:"Diario",weekly:"Semanal",monthly:"Mensual",inmarsat:"Inmarsat-C",batteries:"Baterías",vhf_dsc:"DSC VHF / MF / HF",weekly_radio:"Pruebas semanales de radio GMDSS",sart:"SART",hand_vhf:"VHF portátil",battery_connections:"Conexiones de baterías"
+      },
+      ru: {
+        tagline:"Судовой журнал офлайн",offline_badge:"Локальные данные · доступно офлайн",nav_dashboard:"Обзор",nav_logbook:"Судовой журнал",nav_radio:"Журнал GMDSS",nav_compass:"Наблюдения компаса",nav_environment:"Экологический журнал",nav_engine:"Механизмы и техника",nav_safety:"Безопасность и документы",nav_port:"Груз и портовые операции",nav_people:"Экипаж и пассажиры",nav_settings:"Настройки и копии",print_pdf:"🖨️ Печать / PDF",save:"Сохранить запись",clear:"Очистить",edit:"Изменить",delete:"Удалить",cancel:"Отмена",actions:"Действия",no_records:"Записей пока нет.",add_entry:"Добавить запись",save_header:"Сохранить рейс",select_voyage:"Выбрать рейс",overview:"Данные рейса",entries:"Записи журнала",radio_header:"Данные радиожурнала",periodic_tests:"Периодические проверки GMDSS",daily_test:"Ежедневные проверки",weekly_test:"Еженедельные проверки",monthly_test:"Ежемесячные проверки",test_added:"Периодические проверки добавлены.",compass_error:"Рассчитанная ошибка компаса",true_gyro:"Истинный − Гирокомпас",true_standard:"Истинный − Магнитный",dashboard_sub:"Состояние судна, документы и последние события",total_nm:"Общий путь (NM)",engine_hours:"Всего часов двигателя",last_position:"Последняя позиция",people_aboard:"Экипаж / пассажиры на борту",upcoming_alerts:"Предупреждения о ТО / документах",recent_logbook:"Последние навигационные записи",recent_radio:"Последние радиозаписи",no_position:"Позиция не записана",no_alerts:"Нет предстоящих предупреждений",active_people:"Людей на борту",expired:"Просрочено",due_soon:"Скоро истекает",current:"Действует",days:"дн.",link_file:"💾 Подключить JSON-файл",file_browser:"Хранилище браузера",file_none:"Файл не подключён",file_linked:"Автосохранение включено",file_permission:"Файл подключён; разрешите доступ для возобновления автосохранения.",settings_sub:"Профиль судна, карта, файлы и резервные копии",vessel_profile:"Профиль судна",vessel_name:"Название судна",flag:"Флаг",imo_mmsi:"IMO / MMSI",call_sign:"Позывной",registration:"Регистрационный номер",home_port:"Порт приписки",loa:"Длина (LOA, м)",currency:"Валюта",save_settings:"Сохранить профиль",map_route:"Карта и прокладка маршрута",map_help:"Онлайн-карта загружается только по запросу при наличии сети. Координаты, расстояние и GPX доступны офлайн.",load_map:"Загрузить онлайн-карту",locate:"Показать моё местоположение",add_waypoint:"Добавить точку",latitude:"Широта",longitude:"Долгота",waypoints:"Путевые точки",route_distance:"Длина маршрута",download_gpx:"Скачать GPX",manual_calc:"Офлайн-калькулятор Haversine",from_lat:"Широта начала",from_lon:"Долгота начала",to_lat:"Широта конца",to_lon:"Долгота конца",calculate:"Рассчитать",map_offline:"Карта недоступна офлайн; ручные инструменты работают.",map_error:"Не удалось загрузить карту. Проверьте соединение.",geolocation_error:"Не удалось определить местоположение.",backup:"Управление данными и резервные копии",file_help:"Подключите локальный файл .json для автосохранения (File System Access API). Данные также хранятся в браузере.",create_file:"Создать / подключить .json",open_file:"Открыть .json",unlink_file:"Отключить файл",export_json:"Скачать копию JSON",import_json:"Восстановить JSON",export_csv:"Экспорт CSV (Excel)",demo_data:"Загрузить пример рейса по Эгейскому морю",reset_data:"Сбросить все данные",confirm_reset:"Безвозвратно удалить все данные YachtTrack?",import_error:"Файл резервной копии неверен. Импорт отменён.",saved:"Сохранено.",confirm_delete:"Удалить эту запись?",boat:"Судно",registration_no:"Рег. номер",date:"Дата",captain:"Капитан",departure_port:"Порт отправления",departure_time:"Время отправления",arrival_port:"Порт прибытия",crew_count:"Число экипажа",weather_source:"Источник погоды",weather_time:"Время сводки",time:"Время",lat:"Широта",lon:"Долгота",course:"Курс CAP °",speed:"Скорость (уз)",wind_dir:"Направление ветра",wind_kn:"Ветер (уз)",sea_visibility:"Море / видимость",barometer:"Барометр (гПа)",sailing_hours:"Часы под парусом",distance_nm:"Расстояние (NM)",notes:"Наблюдения и заметки",vessel:"Судно",call_sign_field:"Позывной",mmsi:"MMSI",page_no:"Страница",voyage_from:"Откуда",voyage_to:"Куда",time_utc:"Время (UTC)",from_station:"Передающая станция / частота / канал / спутник",to_station:"Принимающая станция / частота / канал / спутник",summary:"Содержание разговора / проверки",signature:"Подпись / вахта",radio_type:"Тип",routine:"Обычный",safety:"Безопасность",urgency:"Срочность",distress:"Бедствие",test:"Проверка",compass_date:"Дата",gmt:"GMT",position:"Позиция (широта / долгота)",ship_head:"Курс судна",gyro:"Гирокомпас",standard:"Магнитный",steering:"Рулевой",bearing:"Тип пеленга",true_bearing:"Истинный пеленг °",gyro_bearing:"Пеленг гирокомпаса °",standard_bearing:"Магнитный пеленг °",object:"Наблюдаемый объект",sun:"Солнце",star:"Звезда",lighthouse:"Маяк",other:"Другое",category:"Категория",plastic:"Пластик",food:"Пищевые отходы",oily:"Масляные отходы",bilge:"Льяльная вода",grey:"Серая вода",black:"Чёрная вода",operation:"Операция",delivery:"Сдача на берег",discharge:"Сброс",disposal:"Утилизация",quantity:"Количество",unit:"Ед. изм.",receipt:"№ портовой квитанции / описание",equipment:"Оборудование",main_engine:"Главный двигатель",generator:"Генератор",watermaker:"Опреснитель",hours:"Наработка (ч)",fuel_oil:"Заправка топлива / масла (л)",temp_pressure:"Температура / давление",work_summary:"Работы / неисправность / ТО",next_service:"Следующее ТО при (ч)",record_type:"Тип записи",fire:"Пожарная тревога",mob:"Человек за бортом",abandon:"Покидание судна",liferaft:"Спасательный плот",extinguisher:"Огнетушитель",flares:"Сигнальные ракеты",insurance:"Страховка",document:"Документ",valid_until:"Действует до",status_note:"Статус / заметки",port_name:"Название порта",in_time:"Дата / время прибытия",out_time:"Дата / время отхода",berth:"Причал / швартовка",transit:"Транзитный журнал",customs:"Таможня",pilot:"Лоцман",tug:"Буксир",provisions:"Снабжение",cargo:"Груз",fee:"Сбор",currency_field:"Валюта",role:"Роль",crew_role:"Экипаж",passenger_role:"Пассажир",name:"Полное имя",nationality:"Гражданство",passport:"Паспорт / ID",birth:"Дата рождения",join_date:"Дата посадки",join_port:"Порт посадки",leave_date:"Дата схода",leave_port:"Порт схода",emergency:"Экстренный контакт",official_list:"Официальный список экипажа и пассажиров",print_list:"Печать официального списка / PDF",linked_file:"Подключённый файл",not_linked:"Не подключён",last_save:"Последнее сохранение",select:"Выбрать",logbook:"Судовой журнал",radio:"Журнал GMDSS",compass:"Наблюдения компаса",environment:"Экологический журнал",engine:"Журнал механизмов",safety_module:"Безопасность, учения и документы",port:"Портовые операции и груз",people:"Список экипажа и пассажиров",settings:"Настройки и копии",sailing:"Парус",motor:"Двигатель",course_speed:"Курс / скорость",log_entry_added:"Запись добавлена.",no_voyage:"Сначала сохраните или выберите рейс.",map_ready:"Карта загружена. Нажмите на неё, чтобы добавить точку.",daily:"Ежедневно",weekly:"Еженедельно",monthly:"Ежемесячно",inmarsat:"Inmarsat-C",batteries:"Аккумуляторы",vhf_dsc:"VHF / MF / HF DSC",weekly_radio:"Еженедельная проверка GMDSS",sart:"SART",hand_vhf:"Портативная VHF",battery_connections:"Подключения батарей"
+      },
+      tr: {
+        tagline:"Çevrimdışı gemi seyir defteri",offline_badge:"%100 yerel veri · çevrimdışı hazır",nav_dashboard:"Genel Durum",nav_logbook:"Seyir Defteri",nav_radio:"GMDSS Telsiz Defteri",nav_compass:"Pusula Gözlemleri",nav_environment:"Çevre Kayıtları",nav_engine:"Makine ve Teknik",nav_safety:"Güvenlik ve İdari",nav_port:"Yük ve Liman İşlemleri",nav_people:"Mürettebat ve Yolcular",nav_settings:"Ayarlar ve Yedekleme",print_pdf:"🖨️ Yazdır / PDF",save:"Kaydı kaydet",clear:"Temizle",edit:"Düzenle",delete:"Sil",cancel:"İptal",actions:"İşlemler",no_records:"Henüz kayıt yok.",add_entry:"Satır ekle",save_header:"Seferi kaydet",select_voyage:"Sefer seç",overview:"Sefer üst bilgisi",entries:"Seyir satırları",radio_header:"Telsiz defteri üst bilgisi",periodic_tests:"Periyodik GMDSS testleri",daily_test:"Günlük testler",weekly_test:"Haftalık testler",monthly_test:"Aylık testler",test_added:"Periyodik test kayıtları eklendi.",compass_error:"Hesaplanan pusula hatası",true_gyro:"Hakiki − Cayro",true_standard:"Hakiki − Standart",dashboard_sub:"Tekne durumu, belgeler ve son hareketler",total_nm:"Toplam mesafe (NM)",engine_hours:"Toplam motor saati",last_position:"Son kayıtlı konum",people_aboard:"Aktif mürettebat / yolcu",upcoming_alerts:"Yaklaşan bakım / belge uyarıları",recent_logbook:"Son seyir kayıtları",recent_radio:"Son telsiz kayıtları",no_position:"Konum kaydı yok",no_alerts:"Yaklaşan uyarı yok",active_people:"Gemideki kişi",expired:"Süresi geçti",due_soon:"Yaklaşıyor",current:"Geçerli",days:"gün",link_file:"💾 JSON dosyasına bağlan",file_browser:"Tarayıcı depolaması",file_none:"Dosya bağlı değil",file_linked:"Otomatik kayıt etkin",file_permission:"Dosya bağlı; otomatik kayıt için dosya erişimine yeniden izin verin.",settings_sub:"Tekne profili, harita, dosya ve yedekler",vessel_profile:"Tekne profili",vessel_name:"Tekne adı",flag:"Bayrak",imo_mmsi:"IMO / MMSI",call_sign:"Çağrı işareti",registration:"Sicil / ruhsat no.",home_port:"Bağlama limanı",loa:"Tam boy (LOA, m)",currency:"Para birimi",save_settings:"Profili kaydet",map_route:"Hibrit harita ve rota",map_help:"Çevrimiçi harita yalnızca istendiğinde ve bağlantı varken yüklenir. Koordinat, mesafe ve GPX çevrimdışı çalışır.",load_map:"Çevrimiçi haritayı yükle",locate:"Konumumu göster",add_waypoint:"Rota noktası ekle",latitude:"Enlem",longitude:"Boylam",waypoints:"Rota noktaları",route_distance:"Rota mesafesi",download_gpx:"GPX indir",manual_calc:"Çevrimdışı Haversine hesaplayıcı",from_lat:"Başlangıç enlemi",from_lon:"Başlangıç boylamı",to_lat:"Varış enlemi",to_lon:"Varış boylamı",calculate:"Hesapla",map_offline:"Harita çevrimdışı kullanılamıyor; manuel rota araçları çalışmaya devam eder.",map_error:"Çevrimiçi harita yüklenemedi. Bağlantıyı kontrol edin.",geolocation_error:"Konum belirlenemedi.",backup:"Veri yönetimi ve yedekleme",file_help:"Otomatik kayıt için yerel .json dosyanıza bağlanın (File System Access API). Tarayıcı depolaması çevrimdışı yedektir.",create_file:"Yeni .json oluştur / bağlan",open_file:".json dosyası aç",unlink_file:"Dosya bağlantısını kaldır",export_json:"JSON yedeği indir",import_json:"JSON yedeğini yükle",export_csv:"CSV dışa aktar (Excel)",demo_data:"Ege seyri demo verisi yükle",reset_data:"Tüm verileri sıfırla",confirm_reset:"YachtTrack verilerinin tamamı kalıcı olarak silinsin mi?",import_error:"Yedek dosyası geçersiz. İçe aktarılmadı.",saved:"Kaydedildi.",confirm_delete:"Bu kayıt silinsin mi?",boat:"Tekne",registration_no:"Sicil no.",date:"Tarih",captain:"Kaptan",departure_port:"Kalkış limanı",departure_time:"Kalkış saati",arrival_port:"Varış limanı",crew_count:"Mürettebat sayısı",weather_source:"Hava durumu kaynağı",weather_time:"Hava raporu saati",time:"Saat",lat:"Enlem",lon:"Boylam",course:"CAP / Rota °",speed:"Hız (kn)",wind_dir:"Rüzgâr yönü",wind_kn:"Rüzgâr (kn)",sea_visibility:"Deniz / görüş",barometer:"Barometre (hPa)",sailing_hours:"Yelken saati",distance_nm:"Mesafe (NM)",notes:"Gözlem ve notlar",vessel:"Tekne",call_sign_field:"Çağrı işareti",mmsi:"MMSI",page_no:"Sayfa no.",voyage_from:"Nereden",voyage_to:"Nereye",time_utc:"Saat (UTC)",from_station:"Gönderen istasyon / frekans / kanal / uydu",to_station:"Alan istasyon / frekans / kanal / uydu",summary:"Görüşme / test özeti",signature:"İmza / vardiya",radio_type:"Tür",routine:"Rutin",safety:"Emniyet",urgency:"Acil",distress:"Tehlike",test:"Test",compass_date:"Tarih",gmt:"GMT",position:"Konum (Enlem / Boylam)",ship_head:"Gemi başı",gyro:"Cayro",standard:"Standart",steering:"Dümen",bearing:"Kerteriz referansı",true_bearing:"Hakiki kerteriz °",gyro_bearing:"Cayro kerterizi °",standard_bearing:"Standart kerteriz °",object:"Gözlenen nesne",sun:"Güneş",star:"Yıldız",lighthouse:"Fener",other:"Diğer",category:"Kategori",plastic:"Plastik",food:"Gıda atığı",oily:"Yağlı atık",bilge:"Sintine suyu",grey:"Gri su",black:"Siyah su",operation:"İşlem türü",delivery:"Liman teslimi",discharge:"Tahliye",disposal:"Bertaraf",quantity:"Miktar",unit:"Birim",receipt:"Liman teslim fişi no. / açıklama",equipment:"Ekipman",main_engine:"Ana makine",generator:"Jeneratör",watermaker:"Su yapıcı",hours:"Çalışma saati",fuel_oil:"Yakıt / yağ ikmali (L)",temp_pressure:"Sıcaklık / basınç notu",work_summary:"İşlem / arıza / bakım özeti",next_service:"Sonraki bakım saati",record_type:"Kayıt türü",fire:"Yangın talimi",mob:"Denize adam düştü",abandon:"Terk talimi",liferaft:"Can salı",extinguisher:"Yangın tüpü",flares:"İşaret fişeği",insurance:"Sigorta",document:"Belge",valid_until:"Son geçerlilik tarihi",status_note:"Durum / not",port_name:"Liman adı",in_time:"Giriş tarihi / saati",out_time:"Çıkış tarihi / saati",berth:"Rıhtım / bağlama yeri",transit:"Transit log",customs:"Gümrük",pilot:"Kılavuz kaptan",tug:"Römorkör",provisions:"Kumanya",cargo:"Yük",fee:"Ücret",currency_field:"Para birimi",role:"Rol",crew_role:"Mürettebat",passenger_role:"Yolcu",name:"Ad soyad",nationality:"Uyruk",passport:"Pasaport / kimlik no.",birth:"Doğum tarihi",join_date:"Biniş tarihi",join_port:"Biniş limanı",leave_date:"İniş tarihi",leave_port:"İniş limanı",emergency:"Acil durum iletişimi",official_list:"Resmî mürettebat ve yolcu listesi",print_list:"Resmî listeyi yazdır / PDF",linked_file:"Bağlı dosya",not_linked:"Bağlı değil",last_save:"Son kayıt",select:"Seçin",logbook:"Seyir Defteri",radio:"GMDSS Telsiz Defteri",compass:"Pusula Gözlemleri",environment:"Çevre Kayıtları",engine:"Makine ve Teknik Kayıtlar",safety_module:"Güvenlik, Talim ve İdari Kayıtlar",port:"Yük ve Liman İşlemleri",people:"Mürettebat ve Yolcu Listesi",settings:"Ayarlar ve Yedekleme",sailing:"Yelken",motor:"Motor",course_speed:"Rota / hız",log_entry_added:"Seyir satırı eklendi.",no_voyage:"Seyir satırı eklemeden önce sefer kaydedin veya seçin.",map_ready:"Harita yüklendi. Rota noktası eklemek için haritaya tıklayın.",daily:"Günlük",weekly:"Haftalık",monthly:"Aylık",inmarsat:"Inmarsat-C",batteries:"Aküler",vhf_dsc:"VHF / MF / HF DSC",weekly_radio:"Haftalık GMDSS telsiz kontrolleri",sart:"SART",hand_vhf:"El VHF'i",battery_connections:"Akü bağlantıları"
+      }
+    };
+    I18N.en.show_on_map="Show on map";
+    I18N.fr.show_on_map="Afficher sur la carte";
+    I18N.es.show_on_map="Mostrar en el mapa";
+    I18N.ru.show_on_map="Показать на карте";
+    I18N.tr.show_on_map="Haritada Göster";
+    I18N.en.manual_link="Manual / Guide"; I18N.fr.manual_link="Manuel / Guide"; I18N.es.manual_link="Manual / Guía"; I18N.ru.manual_link="Руководство"; I18N.tr.manual_link="Kılavuz";
+    I18N.en.import_gpx="Import GPX route"; I18N.fr.import_gpx="Importer un itinéraire GPX"; I18N.es.import_gpx="Importar ruta GPX"; I18N.ru.import_gpx="Импортировать маршрут GPX"; I18N.tr.import_gpx="GPX rotası yükle";
+    I18N.en.clear_gpx="Remove GPX route"; I18N.fr.clear_gpx="Supprimer l’itinéraire GPX"; I18N.es.clear_gpx="Quitar ruta GPX"; I18N.ru.clear_gpx="Удалить маршрут GPX"; I18N.tr.clear_gpx="GPX rotasını kaldır";
+    I18N.en.no_gpx_route="No GPX route loaded."; I18N.fr.no_gpx_route="Aucun itinéraire GPX chargé."; I18N.es.no_gpx_route="No hay ninguna ruta GPX cargada."; I18N.ru.no_gpx_route="Маршрут GPX не загружен."; I18N.tr.no_gpx_route="GPX rotası yüklenmedi.";
+    I18N.en.route_points="route points"; I18N.fr.route_points="points de route"; I18N.es.route_points="puntos de ruta"; I18N.ru.route_points="точек маршрута"; I18N.tr.route_points="rota noktası";
+    I18N.en.imported_gpx_route="Imported GPX route"; I18N.fr.imported_gpx_route="Itinéraire GPX importé"; I18N.es.imported_gpx_route="Ruta GPX importada"; I18N.ru.imported_gpx_route="Импортированный маршрут GPX"; I18N.tr.imported_gpx_route="İçe aktarılan GPX rotası";
+    I18N.en.gpx_imported="GPX route imported and displayed."; I18N.fr.gpx_imported="Itinéraire GPX importé et affiché."; I18N.es.gpx_imported="Ruta GPX importada y mostrada."; I18N.ru.gpx_imported="Маршрут GPX импортирован и отображён."; I18N.tr.gpx_imported="GPX rotası içe aktarıldı ve haritada gösteriliyor.";
+    I18N.en.gpx_invalid="The GPX file is invalid or contains fewer than two valid route points."; I18N.fr.gpx_invalid="Le fichier GPX est invalide ou contient moins de deux points valides."; I18N.es.gpx_invalid="El archivo GPX no es válido o contiene menos de dos puntos válidos."; I18N.ru.gpx_invalid="Файл GPX повреждён или содержит менее двух корректных точек."; I18N.tr.gpx_invalid="GPX dosyası geçersiz veya en az iki geçerli rota noktası içermiyor.";
+    I18N.en.gpx_import_error="Could not import GPX route:"; I18N.fr.gpx_import_error="Impossible d’importer l’itinéraire GPX :"; I18N.es.gpx_import_error="No se pudo importar la ruta GPX:"; I18N.ru.gpx_import_error="Не удалось импортировать маршрут GPX:"; I18N.tr.gpx_import_error="GPX rotası içe aktarılamadı:";
+    I18N.en.gpx_details="Imported GPX details"; I18N.fr.gpx_details="Détails du GPX importé"; I18N.es.gpx_details="Detalles del GPX importado"; I18N.ru.gpx_details="Данные импортированного GPX"; I18N.tr.gpx_details="İçe aktarılan GPX ayrıntıları";
+    I18N.en.gpx_start_time="Track start (UTC)"; I18N.fr.gpx_start_time="Début de la trace (UTC)"; I18N.es.gpx_start_time="Inicio del track (UTC)"; I18N.ru.gpx_start_time="Начало трека (UTC)"; I18N.tr.gpx_start_time="İz başlangıcı (UTC)";
+    I18N.en.gpx_end_time="Track end (UTC)"; I18N.fr.gpx_end_time="Fin de la trace (UTC)"; I18N.es.gpx_end_time="Fin del track (UTC)"; I18N.ru.gpx_end_time="Конец трека (UTC)"; I18N.tr.gpx_end_time="İz bitişi (UTC)";
+    I18N.en.gpx_total_duration="Track duration"; I18N.fr.gpx_total_duration="Durée de la trace"; I18N.es.gpx_total_duration="Duración del track"; I18N.ru.gpx_total_duration="Длительность трека"; I18N.tr.gpx_total_duration="İz süresi";
+    I18N.en.gpx_stops="Detected stops (within 100 m for at least 5 min)"; I18N.fr.gpx_stops="Arrêts détectés (à moins de 100 m pendant au moins 5 min)"; I18N.es.gpx_stops="Paradas detectadas (a menos de 100 m durante al menos 5 min)"; I18N.ru.gpx_stops="Остановки (в радиусе 100 м не менее 5 мин)"; I18N.tr.gpx_stops="Algılanan duraklar (100 m içinde en az 5 dk)";
+    I18N.en.gpx_stop="Stop"; I18N.fr.gpx_stop="Arrêt"; I18N.es.gpx_stop="Parada"; I18N.ru.gpx_stop="Остановка"; I18N.tr.gpx_stop="Durak";
+    I18N.en.gpx_point="Point"; I18N.fr.gpx_point="Point"; I18N.es.gpx_point="Punto"; I18N.ru.gpx_point="Точка"; I18N.tr.gpx_point="Nokta";
+    I18N.en.gpx_coordinates="Coordinates"; I18N.fr.gpx_coordinates="Coordonnées"; I18N.es.gpx_coordinates="Coordenadas"; I18N.ru.gpx_coordinates="Координаты"; I18N.tr.gpx_coordinates="Koordinatlar";
+    I18N.en.gpx_arrival="Arrival"; I18N.fr.gpx_arrival="Arrivée"; I18N.es.gpx_arrival="Llegada"; I18N.ru.gpx_arrival="Прибытие"; I18N.tr.gpx_arrival="Varış";
+    I18N.en.gpx_departure="Departure"; I18N.fr.gpx_departure="Départ"; I18N.es.gpx_departure="Salida"; I18N.ru.gpx_departure="Отправление"; I18N.tr.gpx_departure="Ayrılış";
+    I18N.en.gpx_duration="Duration"; I18N.fr.gpx_duration="Durée"; I18N.es.gpx_duration="Duración"; I18N.ru.gpx_duration="Длительность"; I18N.tr.gpx_duration="Süre";
+    I18N.en.gpx_elevation="Elevation (m)"; I18N.fr.gpx_elevation="Altitude (m)"; I18N.es.gpx_elevation="Elevación (m)"; I18N.ru.gpx_elevation="Высота (м)"; I18N.tr.gpx_elevation="Rakım (m)";
+    I18N.en.gpx_no_stops="No stops lasting at least 5 minutes were found in the timed track."; I18N.fr.gpx_no_stops="Aucun arrêt d’au moins 5 minutes n’a été détecté dans la trace horodatée."; I18N.es.gpx_no_stops="No se detectaron paradas de al menos 5 minutos en el track con horarios."; I18N.ru.gpx_no_stops="В треке с отметками времени не найдено остановок длительностью от 5 минут."; I18N.tr.gpx_no_stops="Zaman damgalı izde en az 5 dakika süren durak bulunamadı.";
+    I18N.en.gpx_missing_times="This GPX has no usable timestamps. Points are listed, but stop durations cannot be calculated."; I18N.fr.gpx_missing_times="Ce GPX ne contient pas d’horodatages exploitables. Les points sont listés, mais la durée des arrêts ne peut pas être calculée."; I18N.es.gpx_missing_times="Este GPX no contiene marcas de tiempo válidas. Se muestran los puntos, pero no se pueden calcular las paradas."; I18N.ru.gpx_missing_times="В этом GPX нет подходящих отметок времени. Точки перечислены, но длительность остановок вычислить нельзя."; I18N.tr.gpx_missing_times="Bu GPX dosyasında kullanılabilir zaman damgası yok. Noktalar listelenir ancak durak süreleri hesaplanamaz.";
+    I18N.en.gpx_day_unit="d"; I18N.fr.gpx_day_unit="j"; I18N.es.gpx_day_unit="d"; I18N.ru.gpx_day_unit="д"; I18N.tr.gpx_day_unit="gün";
+    I18N.en.gpx_hour_unit="h"; I18N.fr.gpx_hour_unit="h"; I18N.es.gpx_hour_unit="h"; I18N.ru.gpx_hour_unit="ч"; I18N.tr.gpx_hour_unit="sa";
+    I18N.en.gpx_minute_unit="min"; I18N.fr.gpx_minute_unit="min"; I18N.es.gpx_minute_unit="min"; I18N.ru.gpx_minute_unit="мин"; I18N.tr.gpx_minute_unit="dk";
+    I18N.en.map_tiles_error="Base map tiles could not be loaded. Check your connection; route tools remain available."; I18N.fr.map_tiles_error="Les tuiles de la carte n’ont pas pu être chargées. Vérifiez la connexion ; les outils d’itinéraire restent disponibles."; I18N.es.map_tiles_error="No se pudieron cargar los mosaicos del mapa. Comprueba la conexión; las herramientas de ruta siguen disponibles."; I18N.ru.map_tiles_error="Не удалось загрузить карту. Проверьте подключение; инструменты маршрута доступны."; I18N.tr.map_tiles_error="Harita katmanları yüklenemedi. Bağlantıyı kontrol edin; rota araçları kullanılabilir.";
+    I18N.en.map_help="The online map loads when you open Map & Route while connected. Manual coordinates, distance and GPX tools work offline."; I18N.fr.map_help="La carte en ligne se charge à l’ouverture de la carte avec une connexion. Les coordonnées, distances et outils GPX fonctionnent hors ligne."; I18N.es.map_help="El mapa en línea se carga al abrir Mapa y ruta con conexión. Las coordenadas, distancias y herramientas GPX funcionan sin conexión."; I18N.ru.map_help="Онлайн-карта загружается при открытии раздела карты при наличии подключения. Координаты, расстояния и GPX работают офлайн."; I18N.tr.map_help="İnternet varken Harita ve Rota bölümü açıldığında çevrimiçi harita yüklenir. Manuel koordinat, mesafe ve GPX araçları çevrimdışı çalışır.";
+    I18N.en.nav_map="Map & Route"; I18N.fr.nav_map="Carte et itinéraire"; I18N.es.nav_map="Mapa y ruta"; I18N.ru.nav_map="Карта и маршрут"; I18N.tr.nav_map="Harita ve Rota";
+    I18N.en.map_sub="Hybrid map, waypoints, GPX and Haversine calculator"; I18N.fr.map_sub="Carte hybride, points de route, GPX et calculateur Haversine"; I18N.es.map_sub="Mapa híbrido, puntos de ruta, GPX y calculadora Haversine"; I18N.ru.map_sub="Гибридная карта, точки маршрута, GPX и калькулятор Haversine"; I18N.tr.map_sub="Hibrit harita, rota noktaları, GPX ve Haversine hesaplayıcı";
+    I18N.en.online_status="Online"; I18N.fr.online_status="En ligne"; I18N.es.online_status="En línea"; I18N.ru.online_status="В сети"; I18N.tr.online_status="Çevrimiçi";
+    I18N.demo = {
+      en: {
+        weatherSources:["VHF / Navtex","Coast radio","Onboard instruments","Navtex","VHF / Navtex"],
+        seaVisibility:["Slight / 10 NM","Calm / 12 NM","Moderate / 8 NM","Slight / 9 NM","Calm / 11 NM"],
+        logNotes:["Position checked; navigation systems normal.","Weather and sea state recorded.","Crew watch changed; route confirmed.","Routine engine and rig inspection completed.","Arrival approach prepared; log updated."],
+        radioStations:["Izmir Coast Radio","Bodrum Marina","Aegean Star","Marmaris Port Control","Rodos Coast Radio"],
+        radioSummaries:["Departure report; routine traffic.","Weekly radio check completed.","Safety information received and logged.","Routine arrival coordination.","Radio test completed; signal clear."],
+        environmentReceipt:"Harbour record",
+        engineNotes:[
+          ["Coolant 82°C; oil 4.2 bar","Pre-departure inspection; no defects."],
+          ["Oil 3.8 bar; 78°C","Generator service due shortly."],
+          ["Feed pressure 5.1 bar; output normal.","Membrane flush and filter check completed."],
+          ["Bilge pump tested; automatic switch works.","Monthly bilge pump inspection."],
+          ["Coolant 81°C; oil 4.1 bar","Oil and fuel filters inspected; no leaks."]
+        ],
+        safetyNotes:["Fire drill completed; crew muster checked.","MOB recovery drill; man-overboard gear inspected.","DEMO POLICY · hull and machinery cover expired.","Vessel registration renewal reminder.","Signal flares inventory and expiry checked."],
+        portNotes:["Port clearance completed.","Arrival documents checked.","Pilot embarked for harbour entry.","Fresh water and provisions received.","Stores loaded; receipt filed."],
+        nationalities:{turkish:"Turkish",greek:"Greek"},masterSignature:"Master"
+      },
+      fr: {
+        weatherSources:["VHF / Navtex","Radio côtière","Instruments de bord","Navtex","VHF / Navtex"],
+        seaVisibility:["Peu agitée / 10 NM","Calme / 12 NM","Modérée / 8 NM","Peu agitée / 9 NM","Calme / 11 NM"],
+        logNotes:["Position vérifiée ; systèmes de navigation normaux.","Météo et état de la mer consignés.","Relève de quart effectuée ; route confirmée.","Inspection de routine du moteur et du gréement terminée.","Approche du port préparée ; journal mis à jour."],
+        radioStations:["Station côtière d'Izmir","Port de plaisance de Bodrum","Aegean Star","Contrôle portuaire de Marmaris","Station côtière de Rhodes"],
+        radioSummaries:["Rapport de départ ; trafic courant.","Contrôle radio hebdomadaire effectué.","Informations de sécurité reçues et consignées.","Coordination courante de l'arrivée.","Essai radio terminé ; signal clair."],
+        environmentReceipt:"Reçu portuaire",
+        engineNotes:[
+          ["Liquide de refroidissement 82 °C ; huile 4,2 bar","Inspection avant départ ; aucun défaut."],
+          ["Huile 3,8 bar ; 78 °C","Maintenance du générateur bientôt nécessaire."],
+          ["Pression d'alimentation 5,1 bar ; débit normal.","Rinçage de la membrane et contrôle du filtre effectués."],
+          ["Pompe de cale testée ; interrupteur automatique fonctionnel.","Inspection mensuelle de la pompe de cale."],
+          ["Liquide de refroidissement 81 °C ; huile 4,1 bar","Filtres à huile et à carburant contrôlés ; aucune fuite."]
+        ],
+        safetyNotes:["Exercice incendie terminé ; rassemblement de l'équipage vérifié.","Exercice de récupération d'homme à la mer ; matériel contrôlé.","POLICE D'EXEMPLE · assurance corps et machines expirée.","Rappel de renouvellement de l'immatriculation du navire.","Inventaire et dates d'expiration des fusées vérifiés."],
+        portNotes:["Autorisation de sortie du port obtenue.","Documents d'arrivée vérifiés.","Pilote embarqué pour l'entrée au port.","Eau douce et provisions reçues.","Approvisionnements chargés ; reçu classé."],
+        nationalities:{turkish:"Turque",greek:"Grecque"},masterSignature:"Capitaine"
+      },
+      es: {
+        weatherSources:["VHF / Navtex","Radio costera","Instrumentos de a bordo","Navtex","VHF / Navtex"],
+        seaVisibility:["Marejadilla / 10 NM","Calma / 12 NM","Marejada moderada / 8 NM","Marejadilla / 9 NM","Calma / 11 NM"],
+        logNotes:["Posición comprobada; sistemas de navegación normales.","Meteorología y estado del mar registrados.","Cambio de guardia confirmado; ruta verificada.","Inspección rutinaria del motor y el aparejo completada.","Aproximación al puerto preparada; diario actualizado."],
+        radioStations:["Radio costera de Esmirna","Puerto deportivo de Bodrum","Aegean Star","Control portuario de Marmaris","Radio costera de Rodas"],
+        radioSummaries:["Informe de salida; tráfico rutinario.","Comprobación semanal de radio completada.","Información de seguridad recibida y registrada.","Coordinación rutinaria de llegada.","Prueba de radio completada; señal clara."],
+        environmentReceipt:"Registro portuario",
+        engineNotes:[
+          ["Refrigerante 82 °C; aceite 4,2 bar","Inspección previa a la salida; sin defectos."],
+          ["Aceite 3,8 bar; 78 °C","Próximamente corresponde el mantenimiento del generador."],
+          ["Presión de alimentación 5,1 bar; rendimiento normal.","Enjuague de membrana y revisión del filtro completados."],
+          ["Bomba de achique probada; interruptor automático funciona.","Inspección mensual de la bomba de achique."],
+          ["Refrigerante 81 °C; aceite 4,1 bar","Filtros de aceite y combustible revisados; sin fugas."]
+        ],
+        safetyNotes:["Simulacro de incendio completado; recuento de la tripulación verificado.","Simulacro de recuperación de hombre al agua; equipo inspeccionado.","PÓLIZA DE DEMOSTRACIÓN · seguro de casco y maquinaria vencido.","Recordatorio de renovación de la matrícula del buque.","Inventario y caducidad de bengalas comprobados."],
+        portNotes:["Despacho portuario completado.","Documentación de llegada revisada.","Práctico embarcado para la entrada al puerto.","Agua dulce y provisiones recibidas.","Suministros cargados; recibo archivado."],
+        nationalities:{turkish:"Turca",greek:"Griega"},masterSignature:"Capitán"
+      },
+      ru: {
+        weatherSources:["VHF / Navtex","Береговая радиостанция","Судовые приборы","Navtex","VHF / Navtex"],
+        seaVisibility:["Небольшое волнение / 10 NM","Штиль / 12 NM","Умеренное волнение / 8 NM","Небольшое волнение / 9 NM","Штиль / 11 NM"],
+        logNotes:["Позиция проверена; навигационные системы исправны.","Погода и состояние моря записаны.","Вахта сменена; курс подтверждён.","Плановый осмотр двигателя и такелажа завершён.","Подход к порту подготовлен; журнал обновлён."],
+        radioStations:["Береговая радиостанция Измира","Марина Бодрума","Aegean Star","Портовый контроль Мармариса","Береговая радиостанция Родоса"],
+        radioSummaries:["Доклад об отходе; обычный радиообмен.","Еженедельная проверка радио проведена.","Информация по безопасности принята и записана.","Обычная координация прибытия.","Проверка радио завершена; сигнал чистый."],
+        environmentReceipt:"Портовая запись",
+        engineNotes:[
+          ["Охлаждающая жидкость 82 °C; масло 4,2 бар","Предрейсовый осмотр; неисправностей нет."],
+          ["Масло 3,8 бар; 78 °C","Скоро требуется обслуживание генератора."],
+          ["Давление подачи 5,1 бар; производительность нормальная.","Промывка мембраны и проверка фильтра завершены."],
+          ["Трюмная помпа проверена; автоматический выключатель работает.","Ежемесячная проверка трюмной помпы."],
+          ["Охлаждающая жидкость 81 °C; масло 4,1 бар","Масляный и топливный фильтры проверены; утечек нет."]
+        ],
+        safetyNotes:["Пожарная тревога отработана; перекличка экипажа проведена.","Отработка подъёма человека за борт; оборудование проверено.","ДЕМОНСТРАЦИОННЫЙ ПОЛИС · страховка корпуса и механизмов истекла.","Напоминание о продлении регистрации судна.","Инвентарь сигнальных ракет и сроки годности проверены."],
+        portNotes:["Оформление выхода из порта завершено.","Документы прибытия проверены.","Лоцман на борту для входа в порт.","Пресная вода и провизия получены.","Запасы загружены; квитанция подшита."],
+        nationalities:{turkish:"Турецкая",greek:"Греческая"},masterSignature:"Капитан"
+      },
+      tr: {
+        weatherSources:["VHF / Navtex","Sahil telsizi","Tekne cihazları","Navtex","VHF / Navtex"],
+        seaVisibility:["Az çalkantılı / 10 NM","Sakin / 12 NM","Orta dalgalı / 8 NM","Az çalkantılı / 9 NM","Sakin / 11 NM"],
+        logNotes:["Konum kontrol edildi; seyir sistemleri normal.","Hava ve deniz durumu kaydedildi.","Vardiya değişti; rota doğrulandı.","Rutin makine ve donanım kontrolü tamamlandı.","Liman yaklaşması hazırlandı; seyir defteri güncellendi."],
+        radioStations:["İzmir Sahil Telsiz İstasyonu","Bodrum Marina","Aegean Star","Marmaris Liman Kontrolü","Rodos Sahil Telsiz İstasyonu"],
+        radioSummaries:["Kalkış bildirimi; rutin telsiz trafiği.","Haftalık telsiz kontrolü tamamlandı.","Emniyet bilgisi alındı ve kaydedildi.","Rutin varış koordinasyonu yapıldı.","Telsiz testi tamamlandı; sinyal net."],
+        environmentReceipt:"Liman kayıt belgesi",
+        engineNotes:[
+          ["Soğutma suyu 82 °C; yağ 4,2 bar","Kalkış öncesi kontrol tamamlandı; arıza yok."],
+          ["Yağ 3,8 bar; 78 °C","Jeneratör bakım zamanı yaklaşıyor."],
+          ["Besleme basıncı 5,1 bar; çıkış normal.","Membran yıkama ve filtre kontrolü tamamlandı."],
+          ["Sintine pompası test edildi; otomatik şalter çalışıyor.","Aylık sintine pompası kontrolü."],
+          ["Soğutma suyu 81 °C; yağ 4,1 bar","Yağ ve yakıt filtreleri kontrol edildi; kaçak yok."]
+        ],
+        safetyNotes:["Yangın talimi tamamlandı; mürettebat yoklaması kontrol edildi.","Denize adam düştü kurtarma talimi yapıldı; ekipman incelendi.","DEMO POLİÇE · tekne ve makine sigortasının süresi doldu.","Tekne sicil yenileme hatırlatması.","İşaret fişeği envanteri ve son kullanma tarihleri kontrol edildi."],
+        portNotes:["Liman çıkış işlemleri tamamlandı.","Varış belgeleri kontrol edildi.","Liman girişi için kılavuz kaptan alındı.","Tatlı su ve kumanya teslim alındı.","Malzemeler yüklendi; fiş dosyalandı."],
+        nationalities:{turkish:"Türk",greek:"Yunan"},masterSignature:"Kaptan"
+      }
+    };
+    const STORAGE_KEY = "yachttrack_demo_v1";
+    const MODULES = {
+      environment: { title:"environment", rows:"environment", fields:[
+        ["date","date"],["time","time"],["location","position"],["category","category","select",{plastic:"plastic",food:"food",oily:"oily",bilge:"bilge",grey:"grey",black:"black"}],["operation","operation","select",{delivery:"delivery",discharge:"discharge",disposal:"disposal"}],["quantity","quantity","number"],["unit","unit","select",{kg:"kg",L:"L","m³":"m³"}],["receipt","receipt","text","wide"]
+      ], cols:["date","time","location","category","operation","quantity","unit","receipt"] },
+      engine: { title:"engine", rows:"engine", fields:[
+        ["date","date"],["equipment","equipment","select",{main_engine:"main_engine",generator:"generator",watermaker:"watermaker",other:"other"}],["hours","hours","number"],["fuelOil","fuel_oil","number"],["tempPressure","temp_pressure","text","wide"],["summary","work_summary","textarea","wide"],["nextService","next_service","number"]
+      ], cols:["date","equipment","hours","fuelOil","tempPressure","summary","nextService"] },
+      safety: { title:"safety_module", rows:"safety", fields:[
+        ["type","record_type","select",{fire:"fire",mob:"mob",abandon:"abandon",liferaft:"liferaft",extinguisher:"extinguisher",flares:"flares",insurance:"insurance",document:"document"}],["date","date","date"],["validUntil","valid_until","date"],["statusNote","status_note","textarea","wide"]
+      ], cols:["type","date","validUntil","statusNote"] },
+      port: { title:"port", rows:"port", fields:[
+        ["portName","port_name"],["inTime","in_time","datetime-local"],["outTime","out_time","datetime-local"],["berth","berth"],["operation","operation","select",{transit:"transit",customs:"customs",pilot:"pilot",tug:"tug",provisions:"provisions",cargo:"cargo"}],["fee","fee","number"],["currency","currency_field"],["notes","notes","textarea","wide"]
+      ], cols:["portName","inTime","outTime","berth","operation","fee","currency","notes"] },
+      people: { title:"people", rows:"people", fields:[
+        ["role","role","select",{crew_role:"crew_role",passenger_role:"passenger_role",captain:"captain"}],["name","name"],["nationality","nationality"],["passport","passport"],["birth","birth","date"],["joinDate","join_date","date"],["joinPort","join_port"],["leaveDate","leave_date","date"],["leavePort","leave_port"],["emergency","emergency"]
+      ], cols:["role","name","nationality","passport","birth","joinDate","joinPort","leaveDate","leavePort","emergency"] }
+    };
+    const TITLES = {dashboard:"nav_dashboard",logbook:"nav_logbook",radio:"nav_radio",compass:"nav_compass",environment:"nav_environment",engine:"nav_engine",safety:"nav_safety",port:"nav_port",people:"nav_people",map:"nav_map",settings:"nav_settings"};
+    const SUBTITLES = {dashboard:"dashboard_sub",map:"map_sub",settings:"settings_sub"};
+    let state, activeView = "dashboard", dbFileHandle = null, mapInstance = null, mapMarkers = null, mapEnabled = false, mapLoading = false, pendingMapCenter = null;
+    let selectedVoyageId = null;
+    let editing = { module:null, id:null };
+    const esc = value => escapeHTML(value == null ? "" : String(value));
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, char => ({"&":"&","<":"<",">":">",'"':"","'":"'"}[char]));
+    }
+    const t = key => (I18N[state && state.settings && state.settings.lang || "en"] || I18N.en)[key] || I18N.en[key] || key;
+    const today = () => { const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+    const uid = () => self.crypto && crypto.randomUUID ? crypto.randomUUID() : "r-" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+    function emptyState(lang) {
+      return { version:1, settings:{lang:lang || "en", vesselName:"",flag:"",imoMmsi:"",callSign:"",registration:"",homePort:"",loa:"",currency:"EUR"},
+        voyages:[], radioMeta:{vesselName:"",callSign:"",mmsi:"",pageNo:"",voyageFrom:"",voyageTo:""}, radio:[], compass:[],environment:[],engine:[],safety:[],port:[],people:[],waypoints:[],gpxRoute:[],gpxRouteName:"",demoData:null };
+    }
+    function normalizeState(value) {
+      if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid data object");
+      const arrayKeys=["voyages","radio","compass","environment","engine","safety","port","people","waypoints","gpxRoute"];
+      if (!["settings","radioMeta",...arrayKeys].some(key=>Object.prototype.hasOwnProperty.call(value,key))) throw new Error("Unrecognized YachtTrack backup");
+      if (value.settings != null && (typeof value.settings !== "object" || Array.isArray(value.settings))) throw new Error("Invalid vessel profile");
+      if (value.radioMeta != null && (typeof value.radioMeta !== "object" || Array.isArray(value.radioMeta))) throw new Error("Invalid radio header");
+      const next = emptyState(value.settings && value.settings.lang);
+      next.settings = {...next.settings, ...(value.settings || {})};
+      next.radioMeta = {...next.radioMeta, ...(value.radioMeta || {})};
+      next.demoData = value.demoData && typeof value.demoData === "object" && !Array.isArray(value.demoData) ? value.demoData : null;
+      arrayKeys.forEach(key => {
+        if (value[key] != null && (!Array.isArray(value[key]) || value[key].some(row=>!row||typeof row!=="object"||Array.isArray(row)))) throw new Error(`Invalid ${key} records`);
+        if ((key==="waypoints"||key==="gpxRoute")&&value[key]&&value[key].some(point=>point.lat===""||point.lon===""||!validateCoordinates(Number(point.lat),Number(point.lon)))) throw new Error(`Invalid ${key} coordinates`);
+        next[key] = value[key] || [];
+      });
+      next.gpxRouteName=typeof value.gpxRouteName==="string"?value.gpxRouteName:"";
+      next.voyages = next.voyages.map(v => {
+        if (v.entries != null && (!Array.isArray(v.entries) || v.entries.some(row=>!row||typeof row!=="object"||Array.isArray(row)))) throw new Error("Invalid voyage log entries");
+        return {...v, entries:v.entries||[]};
+      });
+      return next;
+    }
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return emptyState(localStorage.getItem("yachttrack_lang") || "en");
+      try { return normalizeState(JSON.parse(raw)); }
+      catch (error) { console.error("Could not read YachtTrack browser data:", error); showNotice("Could not read saved browser data: " + error.message, true); return emptyState(); }
+    }
+    function showNotice(message, error) {
+      const el = document.getElementById("appNotice");
+      el.textContent = message; el.classList.toggle("error", Boolean(error)); el.style.display = "block";
+      window.clearTimeout(showNotice.timer);
+      showNotice.timer = window.setTimeout(() => { el.style.display = "none"; }, 6500);
+    }
+    async function persist() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      catch (error) { showNotice("Browser backup could not be saved: " + error.message, true); throw error; }
+      renderAll();
+      if (dbFileHandle) await writeLinkedFile();
+    }
+    async function writeLinkedFile() {
+      try {
+        if (await dbFileHandle.queryPermission({mode:"readwrite"}) !== "granted" &&
+            await dbFileHandle.requestPermission({mode:"readwrite"}) !== "granted") {
+          document.getElementById("fileStatus").textContent = t("file_permission");
+          showNotice(t("file_permission"), true); return;
+        }
+        const writable = await dbFileHandle.createWritable();
+        await writable.write(JSON.stringify(state, null, 2)); await writable.close();
+        updateFileUI();
+      } catch (error) { console.error("Could not save linked YachtTrack file:", error); showNotice("Linked file auto-save failed: " + error.message, true); }
+    }
+    function updateFileUI() {
+      document.getElementById("fileName").textContent = dbFileHandle ? dbFileHandle.name : t("file_none");
+      document.getElementById("fileStatus").textContent = dbFileHandle ? t("file_linked") : t("file_browser");
+      document.getElementById("fileDot").classList.toggle("linked", Boolean(dbFileHandle));
+    }
+    function idbRequest(req) { return new Promise((resolve,reject) => { req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error); }); }
+    async function storeHandle(handle) {
+      const db = await new Promise((resolve,reject) => {
+        const req = indexedDB.open("YachtTrackHandles",1);
+        req.onupgradeneeded=()=>req.result.createObjectStore("handles");
+        req.onsuccess=()=>resolve(req.result); req.onerror=()=>reject(req.error);
+      });
+      const tx=db.transaction("handles","readwrite"); tx.objectStore("handles").put(handle,"dataFile");
+      await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});
+      db.close();
+    }
+    async function restoreHandle() {
+      if (!("indexedDB" in window)) return;
+      try {
+        const db=await new Promise((resolve,reject)=>{const req=indexedDB.open("YachtTrackHandles",1);req.onupgradeneeded=()=>req.result.createObjectStore("handles");req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+        dbFileHandle=await idbRequest(db.transaction("handles").objectStore("handles").get("dataFile")); db.close();
+        if (dbFileHandle) updateFileUI();
+      } catch (error) { console.error("Could not restore linked file handle:",error); }
+    }
+    async function linkFile(openExisting) {
+      if (!window.showSaveFilePicker || !window.showOpenFilePicker) { showNotice("File System Access API is unavailable in this browser. Browser storage remains active.",true); return; }
+      try {
+        if (openExisting) {
+          const [handle]=await window.showOpenFilePicker({types:[{description:"YachtTrack JSON",accept:{"application/json":[".json"]}}],multiple:false});
+          const imported=normalizeState(JSON.parse(await (await handle.getFile()).text()));
+          state=imported; dbFileHandle=handle; await storeHandle(handle); await persist();
+        } else {
+          const handle=await window.showSaveFilePicker({suggestedName:"yachttrack_data.json",types:[{description:"YachtTrack JSON",accept:{"application/json":[".json"]}}]});
+          dbFileHandle=handle; await storeHandle(handle); await writeLinkedFile(); updateFileUI();
+        }
+      } catch (error) { if (error.name!=="AbortError") { console.error("Could not link YachtTrack data file:",error); showNotice("Could not link data file: "+error.message,true); } }
+    }
+    async function unlinkFile() {
+      dbFileHandle=null; updateFileUI();
+      if (!("indexedDB" in window)) return;
+      try { const db=await new Promise((resolve,reject)=>{const r=indexedDB.open("YachtTrackHandles",1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});const tx=db.transaction("handles","readwrite");tx.objectStore("handles").delete("dataFile");await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close(); }
+      catch(error) { console.error("Could not unlink file handle:",error);showNotice("Could not clear saved file link: "+error.message,true); }
+    }
+    function applyLanguage() {
+      const lang=I18N[state.settings.lang] ? state.settings.lang : "en"; state.settings.lang=lang; document.documentElement.lang=lang;
+      document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=t(el.dataset.i18n);});
+      document.querySelectorAll(".lang-btn").forEach(el=>el.classList.toggle("active",el.dataset.lang===lang));
+      document.getElementById("pageTitle").textContent=t(TITLES[activeView] || "nav_dashboard");
+      document.getElementById("pageSub").textContent=t(SUBTITLES[activeView] || "offline_badge");
+      updateFileUI(); renderAll();
+    }
+    function buildDemoMetadata(data,language) {
+      return {language,ids:{
+        voyages:data.voyages.map(v=>({id:v.id,entries:v.entries.map(e=>e.id)})),
+        radio:data.radio.map(r=>r.id),environment:data.environment.map(r=>r.id),engine:data.engine.map(r=>r.id),
+        safety:data.safety.map(r=>r.id),port:data.port.map(r=>r.id),people:data.people.map(r=>r.id)
+      }};
+    }
+    function ensureDemoMetadata() {
+      const ids=state.demoData?.ids;
+      const validIdList=list=>Array.isArray(list)&&list.length===5&&list.every(id=>typeof id==="string"&&id);
+      if(ids&&I18N.demo[state.demoData.language]&&Array.isArray(ids.voyages)&&ids.voyages.length===5&&
+        ids.voyages.every(item=>item&&typeof item.id==="string"&&Array.isArray(item.entries)&&item.entries.length===5&&item.entries.every(id=>typeof id==="string"&&id))&&
+        [ids.radio,ids.environment,ids.engine,ids.safety,ids.port,ids.people].every(validIdList))return state.demoData;
+      const isLegacyDemo=state.voyages.length===5&&state.voyages.every(v=>v.boatName==="Aegean Star"&&v.registrationNo==="TR-IST-2024"&&v.entries?.length===5)&&
+        state.radio.length===5&&state.compass.length===5&&state.environment.length===5&&state.environment.every(r=>/^DEMO-ENV-\d{3}/.test(r.receipt||""))&&
+        state.engine.length===5&&state.safety.length===5&&state.port.length===5&&state.people.length===5&&state.people.every(p=>/^DEMO-ID-\d{3}$/.test(p.passport||""))&&state.waypoints.length===5;
+      if(!isLegacyDemo)return null;
+      const language=Object.keys(I18N.demo).find(lang=>{
+        const copy=I18N.demo[lang];
+        return state.voyages[0].entries[0].notes===copy.logNotes[0]&&state.radio[0].summaryRadio===copy.radioSummaries[0]&&
+          state.engine[0].summary===copy.engineNotes[0][1]&&state.safety[0].statusNote===copy.safetyNotes[0];
+      })||state.settings.lang;
+      state.demoData=buildDemoMetadata(state,language);
+      return state.demoData;
+    }
+    function translateDemoRecords(lang) {
+      const metadata=ensureDemoMetadata();
+      if(!metadata)return;
+      const previous=I18N.demo[metadata.language]||I18N.demo.en,next=I18N.demo[lang]||I18N.demo.en;
+      if(metadata.language===lang)return;
+      const replace=(record,key,oldValue,newValue)=>{if(record&&record[key]===oldValue)record[key]=newValue;};
+      metadata.ids.voyages.forEach((item,index)=>{
+        const voyage=state.voyages.find(v=>v.id===item.id);
+        if(!voyage)return;
+        replace(voyage,"weatherSource",previous.weatherSources[index],next.weatherSources[index]);
+        (item.entries||[]).forEach((id,entryIndex)=>{
+          const entry=voyage.entries.find(e=>e.id===id);
+          replace(entry,"seaVisibility",previous.seaVisibility[entryIndex],next.seaVisibility[entryIndex]);
+          replace(entry,"notes",previous.logNotes[entryIndex],next.logNotes[entryIndex]);
+        });
+      });
+      metadata.ids.radio.forEach((id,index)=>{
+        const record=state.radio.find(r=>r.id===id);
+        replace(record,"toStation",previous.radioStations[index],next.radioStations[index]);
+        replace(record,"summaryRadio",previous.radioSummaries[index],next.radioSummaries[index]);
+        if(index===0||index===4)replace(record,"signature",previous.masterSignature,next.masterSignature);
+      });
+      metadata.ids.environment.forEach((id,index)=>{
+        const record=state.environment.find(r=>r.id===id),prefix=`DEMO-ENV-${String(index+1).padStart(3,"0")} · `;
+        replace(record,"receipt",prefix+previous.environmentReceipt,prefix+next.environmentReceipt);
+      });
+      metadata.ids.engine.forEach((id,index)=>{
+        const record=state.engine.find(r=>r.id===id);
+        replace(record,"tempPressure",previous.engineNotes[index][0],next.engineNotes[index][0]);
+        replace(record,"summary",previous.engineNotes[index][1],next.engineNotes[index][1]);
+      });
+      metadata.ids.safety.forEach((id,index)=>replace(state.safety.find(r=>r.id===id),"statusNote",previous.safetyNotes[index],next.safetyNotes[index]));
+      metadata.ids.port.forEach((id,index)=>replace(state.port.find(r=>r.id===id),"notes",previous.portNotes[index],next.portNotes[index]));
+      metadata.ids.people.forEach((id,index)=>{
+        const record=state.people.find(r=>r.id===id),previousNationality=index===3?previous.nationalities.greek:previous.nationalities.turkish;
+        const nextNationality=index===3?next.nationalities.greek:next.nationalities.turkish;
+        replace(record,"nationality",previousNationality,nextNationality);
+      });
+      metadata.language=lang;
+    }
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      translateDemoRecords(lang);state.settings.lang=lang; localStorage.setItem("yachttrack_lang",lang); applyLanguage(); persist().catch(error=>console.error("Could not save language preference:",error));
+    }
+    function fieldLabel(field) { return t(field[1]); }
+    function controlHTML(field, value, prefix) {
+      const [key,label,type="text",extra] = field; const id=prefix+"-"+key; const wide=extra==="wide" ? ' style="grid-column:1/-1"' : "";
+      const required=["name"].includes(key) ? " required" : "";
+      let control="";
+      if(type==="select") {
+        control=`<select id="${esc(id)}" name="${esc(key)}"${required}>${Object.entries(extra).map(([val,translation])=>`<option value="${esc(val)}"${String(value||"")===val?" selected":""}>${esc(val==="kg"||val==="L"||val==="m³"?val:t(translation))}</option>`).join("")}</select>`;
+      } else if(type==="textarea") control=`<textarea id="${esc(id)}" name="${esc(key)}"${required}>${esc(value||"")}</textarea>`;
+      else control=`<input id="${esc(id)}" name="${esc(key)}" type="${esc(type)}" value="${esc(value||"")}"${type==="number"?' step="any"':""}${required}>`;
+      return `<div${wide}><label for="${esc(id)}">${esc(fieldLabel(field))}</label>${control}</div>`;
+    }
+    function formHTML(module, fields, record, prefix) {
+      return `<form class="card form-card" data-form="${esc(module)}"><h3>${esc(t(record ? "edit" : module==="logbook"?"overview":module==="radio"?"radio_header":module==="compass"?"nav_compass":MODULES[module]?.title || module))}</h3>
+        <input type="hidden" name="_id" value="${esc(record?.id||"")}"><div class="grid">${fields.map(f=>controlHTML(f,record?.[f[0]],prefix)).join("")}</div>
+        <div class="form-actions"><button class="btn" type="submit">${esc(t("save"))}</button><button class="btn btn-ghost" type="reset">${esc(t("clear"))}</button></div></form>`;
+    }
+    function labelValue(key,value) {
+      const translations={routine:"routine",safety:"safety",urgency:"urgency",distress:"distress",test:"test",crew_role:"crew_role",passenger_role:"passenger_role",captain:"captain",fire:"fire",mob:"mob",abandon:"abandon",liferaft:"liferaft",extinguisher:"extinguisher",flares:"flares",insurance:"insurance",document:"document",plastic:"plastic",food:"food",oily:"oily",bilge:"bilge",grey:"grey",black:"black",delivery:"delivery",discharge:"discharge",disposal:"disposal",main_engine:"main_engine",generator:"generator",watermaker:"watermaker",other:"other",transit:"transit",customs:"customs",pilot:"pilot",tug:"tug",provisions:"provisions",cargo:"cargo",gyro:"gyro",standard:"standard",steering:"steering",sun:"sun",star:"star",lighthouse:"lighthouse",true:"true_bearing"};
+      return translations[value] ? t(translations[value]) : (value == null || value === "" ? "—" : String(value));
+    }
+    function recordTable(rows, columns, module) {
+      const headers=columns.map(key=>`<th>${esc(t(columnLabelKey(key)))}</th>`).join("");
+      const body=rows.length?rows.map(row=>`<tr>${columns.map(key=>`<td>${esc(labelValue(key,row[key]))}</td>`).join("")}<td class="no-print">${module!=="waypoint"?`<button class="btn btn-ghost btn-sm" data-action="edit" data-module="${esc(module)}" data-id="${esc(row.id)}">${esc(t("edit"))}</button> `:""}<button class="btn btn-danger btn-sm" data-action="delete" data-module="${esc(module)}" data-id="${esc(row.id)}">${esc(t("delete"))}</button></td></tr>`).join(""):`<tr><td colspan="${columns.length+1}" class="muted">${esc(t("no_records"))}</td></tr>`;
+      return `<div class="table-wrap"><table><thead><tr>${headers}<th class="no-print">${esc(t("actions"))}</th></tr></thead><tbody>${body}</tbody></table></div>`;
+    }
+    const FIELD_LABELS={date:"date",time:"time",location:"position",category:"category",operation:"operation",quantity:"quantity",unit:"unit",receipt:"receipt",equipment:"equipment",hours:"hours",fuelOil:"fuel_oil",tempPressure:"temp_pressure",summary:"work_summary",nextService:"next_service",type:"record_type",validUntil:"valid_until",statusNote:"status_note",portName:"port_name",inTime:"in_time",outTime:"out_time",berth:"berth",fee:"fee",currency:"currency_field",notes:"notes",role:"role",name:"name",nationality:"nationality",passport:"passport",birth:"birth",joinDate:"join_date",joinPort:"join_port",leaveDate:"leave_date",leavePort:"leave_port",emergency:"emergency",timeUTC:"time_utc",fromStation:"from_station",toStation:"to_station",summaryRadio:"summary",signature:"signature",radioType:"radio_type",gmt:"gmt",position:"position",shipHead:"ship_head",bearingType:"bearing",trueBearing:"true_bearing",gyroBearing:"gyro_bearing",standardBearing:"standard_bearing",gyroError:"true_gyro",standardError:"true_standard",object:"object",course:"course",speed:"speed",windDirection:"wind_dir",windKn:"wind_kn",seaVisibility:"sea_visibility",barometer:"barometer",sailingHours:"sailing_hours",engineHours:"hours",distanceNM:"distance_nm",weatherSource:"weather_source",weatherTime:"weather_time",captain:"captain",crewCount:"crew_count",departurePort:"departure_port",departureTime:"departure_time",arrivalPort:"arrival_port",boatName:"boat",registrationNo:"registration_no",pageNo:"page_no",voyageFrom:"voyage_from",voyageTo:"voyage_to"};
+    function columnLabelKey(key) { return FIELD_LABELS[key] || key; }
+    const LOG_FIELDS=[
+      ["time","time","time"],["lat","lat","number"],["lon","lon","number"],["course","course","number"],["speed","speed","number"],["windDirection","wind_dir"],["windKn","wind_kn","number"],["seaVisibility","sea_visibility"],["barometer","barometer","number"],["sailingHours","sailing_hours","number"],["engineHours","hours","number"],["distanceNM","distance_nm","number"],["notes","notes","textarea","wide"]
+    ];
+    const VOYAGE_FIELDS=[["boatName","boat"],["registrationNo","registration_no"],["date","date","date"],["captain","captain"],["departurePort","departure_port"],["departureTime","departure_time","time"],["arrivalPort","arrival_port"],["crewCount","crew_count","number"],["weatherSource","weather_source"],["weatherTime","weather_time","time"]];
+    const RADIO_FIELDS=[["timeUTC","time_utc","time"],["fromStation","from_station"],["toStation","to_station"],["summaryRadio","summary","textarea","wide"],["signature","signature"],["radioType","radio_type","select",{routine:"routine",safety:"safety",urgency:"urgency",distress:"distress",test:"test"}]];
+    const COMPASS_FIELDS=[["date","compass_date","date"],["gmt","gmt","time"],["position","position"],["shipHead","ship_head","select",{gyro:"gyro",standard:"standard",steering:"steering"}],["bearingType","bearing","select",{true:"true_bearing",gyro:"gyro",standard:"standard"}],["trueBearing","true_bearing","number"],["gyroBearing","gyro_bearing","number"],["standardBearing","standard_bearing","number"],["object","object","select",{sun:"sun",star:"star",lighthouse:"lighthouse",other:"other"}]];
+    const RADIO_META_FIELDS=[["vesselName","vessel"],["callSign","call_sign_field"],["mmsi","mmsi"],["pageNo","page_no"],["voyageFrom","voyage_from"],["voyageTo","voyage_to"]];
+    function sumBy(rows,key) { return rows.reduce((sum,row)=>sum+(Number(row[key])||0),0); }
+    function activePeople() {
+      const now=today();
+      return state.people.filter(p=>p.joinDate<=now && (!p.leaveDate || p.leaveDate>=now));
+    }
+    function safetyState(record) {
+      if (!record.validUntil) return "current";
+      const diff=Math.ceil((new Date(record.validUntil+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000);
+      return diff<0 ? "expired" : diff<=30 ? "due_soon" : "current";
+    }
+    function alertsList() {
+      const alerts=[];
+      state.safety.forEach(r=>{const status=safetyState(r);if(status!=="current")alerts.push({text:t(r.type),date:r.validUntil,note:r.statusNote,status,sort:r.validUntil});});
+      state.engine.forEach(r=>{if(Number(r.nextService)>0 && Number(r.hours)>=Number(r.nextService)-20) alerts.push({text:t(r.equipment),date:`${r.nextService} h`,note:r.summary,status:Number(r.hours)>=Number(r.nextService)?"expired":"due_soon",sort:"9999"});});
+      return alerts.sort((a,b)=>a.sort.localeCompare(b.sort));
+    }
+    function renderDashboard() {
+      const allEntries=state.voyages.flatMap(v=>v.entries.map(e=>({...e,voyage:v}))).sort((a,b)=>(b.voyage.date||"").localeCompare(a.voyage.date||"") || (b.time||"").localeCompare(a.time||""));
+      const lastPosition=allEntries.find(e=>e.lat!=="" && e.lon!=="");
+      const lastPort=[...state.port].filter(p=>p.portName).sort((a,b)=>(b.outTime||b.inTime||"").localeCompare(a.outTime||a.inTime||""))[0];
+      const alerts=alertsList();
+      const radio=[...state.radio].sort((a,b)=>(b.timeUTC||"").localeCompare(a.timeUTC||"")).slice(0,5);
+      const logs=allEntries.slice(0,5);
+      const stats=[
+        ["total_nm",sumBy(allEntries,"distanceNM").toFixed(1)+" NM"],["engine_hours",sumBy(allEntries,"engineHours").toFixed(1)+" h"],
+        ["last_position",lastPosition?`${lastPosition.lat}, ${lastPosition.lon}${lastPort?" · "+lastPort.portName:""}`:lastPort?lastPort.portName:t("no_position")],["people_aboard",activePeople().length],
+        ["upcoming_alerts",alerts.length]
+      ];
+      document.getElementById("view-dashboard").innerHTML=`<div class="stats">${stats.map(s=>`<div class="stat"><div class="label">${esc(t(s[0]))}</div><div class="value">${esc(s[1])}</div>${s[0]==="last_position"&&lastPosition?`<button class="btn btn-ghost btn-sm" data-action="show-last-position">${esc(t("show_on_map"))}</button>`:""}</div>`).join("")}</div>
+        <div class="card"><h3>${esc(t("upcoming_alerts"))}</h3>${alerts.length?`<div class="table-wrap"><table><thead><tr><th>${esc(t("record_type"))}</th><th>${esc(t("valid_until"))}</th><th>${esc(t("status_note"))}</th></tr></thead><tbody>${alerts.map(a=>`<tr><td>${esc(a.text)}</td><td>${esc(a.date)} <span class="badge ${a.status==="expired"?"b-danger":"b-warn"}">${esc(t(a.status))}</span></td><td>${esc(a.note||"—")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted small">${esc(t("no_alerts"))}</p>`}</div>
+        <div class="card"><h3>${esc(t("recent_logbook"))}</h3>${logs.length?`<div class="table-wrap"><table><thead><tr><th>${esc(t("date"))}</th><th>${esc(t("time"))}</th><th>${esc(t("position"))}</th><th>${esc(t("course"))}</th><th>${esc(t("distance_nm"))}</th><th>${esc(t("notes"))}</th></tr></thead><tbody>${logs.map(e=>`<tr><td>${esc(e.voyage.date)}</td><td>${esc(e.time)}</td><td>${esc(e.lat)} ${esc(e.lon)}</td><td>${esc(e.course)}</td><td>${esc(e.distanceNM)}</td><td>${esc(e.notes)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted small">${esc(t("no_records"))}</p>`}</div>
+        <div class="card"><h3>${esc(t("recent_radio"))}</h3>${radio.length?`<div class="table-wrap"><table><thead><tr><th>${esc(t("time_utc"))}</th><th>${esc(t("from_station"))}</th><th>${esc(t("to_station"))}</th><th>${esc(t("summary"))}</th><th>${esc(t("radio_type"))}</th></tr></thead><tbody>${radio.map(r=>`<tr><td>${esc(r.timeUTC)}</td><td>${esc(r.fromStation)}</td><td>${esc(r.toStation)}</td><td>${esc(r.summaryRadio)}</td><td>${esc(labelValue("",r.radioType))}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted small">${esc(t("no_records"))}</p>`}</div>`;
+    }
+    function renderLogbook() {
+      const selected=state.voyages.find(v=>v.id===selectedVoyageId) || state.voyages.find(v=>v.id===document.getElementById("voyageSelect")?.value) || state.voyages[0];
+      selectedVoyageId=selected?.id || null;
+      const voyageRows=state.voyages.map(v=>`<tr><td>${esc(v.date)}</td><td>${esc(v.boatName)}</td><td>${esc(v.departurePort)} → ${esc(v.arrivalPort)}</td><td>${esc(v.captain)}</td><td>${v.entries.length}</td><td class="no-print"><button class="btn btn-ghost btn-sm" data-action="select-voyage" data-id="${esc(v.id)}">${esc(t("select"))}</button> <button class="btn btn-ghost btn-sm" data-action="edit-voyage" data-id="${esc(v.id)}">${esc(t("edit"))}</button> <button class="btn btn-danger btn-sm" data-action="delete-voyage" data-id="${esc(v.id)}">${esc(t("delete"))}</button></td></tr>`).join("");
+      document.getElementById("view-logbook").innerHTML=formHTML("logbook",VOYAGE_FIELDS,null,"voyage")+`<div class="card"><h3>${esc(t("overview"))}</h3><div class="table-wrap"><table><thead><tr>${["date","boat","departure_port","captain"].map(k=>`<th>${esc(t(k))}</th>`).join("")}<th>${esc(t("entries"))}</th><th class="no-print">${esc(t("actions"))}</th></tr></thead><tbody>${voyageRows||`<tr><td colspan="6" class="muted">${esc(t("no_records"))}</td></tr>`}</tbody></table></div></div>
+        <div class="card"><h3>${esc(t("entries"))}</h3><div style="max-width:360px;margin-bottom:12px"><label>${esc(t("select_voyage"))}</label><select id="voyageSelect">${state.voyages.map(v=>`<option value="${esc(v.id)}"${selected?.id===v.id?" selected":""}>${esc(v.date)} — ${esc(v.departurePort)} → ${esc(v.arrivalPort)}</option>`).join("")}</select></div>
+        ${selected?`<form class="card form-card" data-form="log-entry"><input type="hidden" name="_id" value=""><input type="hidden" name="voyageId" value="${esc(selected.id)}"><div class="grid">${LOG_FIELDS.map(f=>controlHTML(f,null,"log-entry")).join("")}</div><div class="form-actions"><button type="submit" class="btn">${esc(t("add_entry"))}</button><button type="reset" class="btn btn-ghost">${esc(t("clear"))}</button></div></form>${recordTable(selected.entries,["time","lat","lon","course","speed","windDirection","windKn","seaVisibility","barometer","sailingHours","engineHours","distanceNM","notes"],"log-entry")}`:`<p class="muted small">${esc(t("no_voyage"))}</p>`}</div>`;
+      document.getElementById("voyageSelect")?.addEventListener("change",event=>{selectedVoyageId=event.target.value||null;renderLogbook();});
+    }
+    function renderRadio() {
+      const metaForm=`<form class="card form-card" data-form="radio-meta"><h3>${esc(t("radio_header"))}</h3><div class="grid">${RADIO_META_FIELDS.map(f=>controlHTML(f,state.radioMeta[f[0]],"radio-meta")).join("")}</div><div class="form-actions"><button class="btn" type="submit">${esc(t("save"))}</button></div></form>`;
+      const tests=`<div class="test-buttons no-print"><button class="btn btn-warn" data-action="radio-test" data-period="daily">${esc(t("daily_test"))}</button><button class="btn btn-blue" data-action="radio-test" data-period="weekly">${esc(t("weekly_test"))}</button><button class="btn btn-ok" data-action="radio-test" data-period="monthly">${esc(t("monthly_test"))}</button></div>`;
+      document.getElementById("view-radio").innerHTML=metaForm+formHTML("radio",RADIO_FIELDS,null,"radio")+`<div class="card"><h3>${esc(t("periodic_tests"))}</h3>${tests}${recordTable(state.radio,["timeUTC","fromStation","toStation","summaryRadio","signature","radioType"],"radio")}</div>`;
+    }
+    function renderCompass() {
+      document.getElementById("view-compass").innerHTML=formHTML("compass",COMPASS_FIELDS,null,"compass")+`<div id="compassResult" class="card"><h3>${esc(t("compass_error"))}</h3><div class="calc-result">${esc(t("true_gyro"))}: —°   |   ${esc(t("true_standard"))}: —°</div></div><div class="card"><h3>${esc(t("nav_compass"))}</h3>${recordTable(state.compass,["date","gmt","position","shipHead","bearingType","trueBearing","gyroBearing","gyroError","standardBearing","standardError","object"],"compass")}</div>`;
+      ["trueBearing","gyroBearing","standardBearing"].forEach(k=>document.getElementById("compass-"+k)?.addEventListener("input",updateCompassResult));
+    }
+    function updateCompassResult() {
+      const read=k=>{const value=document.getElementById("compass-"+k)?.value;return value===""||value==null?NaN:Number(value);};
+      const trueB=read("trueBearing"),gyro=read("gyroBearing"),standard=read("standardBearing");
+      const diff=(a,b)=>((a-b+540)%360)-180;
+      const values=`${esc(t("true_gyro"))}: ${Number.isFinite(trueB)&&Number.isFinite(gyro)?diff(trueB,gyro).toFixed(1)+"°":"—"}   |   ${esc(t("true_standard"))}: ${Number.isFinite(trueB)&&Number.isFinite(standard)?diff(trueB,standard).toFixed(1)+"°":"—"}`;
+      const target=document.querySelector("#compassResult .calc-result");if(target)target.innerHTML=values;
+    }
+    function renderGeneric(module) {
+      const config=MODULES[module];const rows=state[config.rows];
+      document.getElementById("view-"+module).innerHTML=formHTML(module,config.fields,null,module)+`<div class="card"><h3>${esc(t(config.title))}</h3>${recordTable(rows,config.cols,module)}</div>`;
+    }
+    function renderPeople() {
+      renderGeneric("people");
+      const section=document.getElementById("view-people");const card=section.lastElementChild;
+      card.insertAdjacentHTML("afterbegin",`<div class="actions no-print" style="justify-content:space-between;margin-bottom:12px"><h3 style="margin:0">${esc(t("official_list"))}</h3><button class="btn btn-ghost" data-action="print-people">${esc(t("print_list"))}</button></div>`);
+    }
+    const PROFILE_FIELDS=[["vesselName","vessel_name"],["flag","flag"],["imoMmsi","imo_mmsi"],["callSign","call_sign"],["registration","registration"],["homePort","home_port"],["loa","loa","number"],["currency","currency"]];
+    function renderMapView() {
+      const liveMap=mapInstance&&mapEnabled?document.getElementById("map"):null;
+      const map=`<div class="card" id="mapRouteSection"><h3>${esc(t("map_route"))}</h3><p class="help">${esc(t("map_help"))}</p><div class="actions no-print"><button class="btn" data-action="load-map">${esc(t("load_map"))}</button><button class="btn btn-ghost" data-action="locate">${esc(t("locate"))}</button><button class="btn btn-ghost" data-action="gpx">${esc(t("download_gpx"))}</button><label class="btn btn-ghost" style="margin:0;cursor:pointer">${esc(t("import_gpx"))}<input id="gpxFile" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden></label>${state.gpxRoute.length?`<button class="btn btn-danger" data-action="clear-gpx">${esc(t("clear_gpx"))}</button>`:""}</div><div id="mapMessage" class="small muted" style="margin:9px 0"></div><div class="map-panel"><div id="map"><div class="map-placeholder">${esc(t("map_offline"))}</div></div></div><div id="gpxRouteStatus" class="small muted" style="margin-top:8px">${esc(gpxRouteStatus())}</div>
+        <div class="inline-form no-print" style="margin-top:12px"><div><label>${esc(t("latitude"))}</label><input id="wpLat" type="number" step="any"></div><div><label>${esc(t("longitude"))}</label><input id="wpLon" type="number" step="any"></div><button class="btn" data-action="add-waypoint">${esc(t("add_waypoint"))}</button></div>
+        <h3 style="margin-top:15px">${esc(t("waypoints"))} · <span id="routeDistance">${routeDistance().toFixed(2)} NM</span></h3>${state.waypoints.length?recordTable(state.waypoints.map((w,i)=>({...w,id:w.id||String(i+1)})),["name","lat","lon"],"waypoint"):`<p class="muted small">${esc(t("no_records"))}</p>`}
+        <h3 style="margin-top:15px">${esc(t("manual_calc"))}</h3><div class="inline-form no-print"><div><label>${esc(t("from_lat"))}</label><input id="calcLat1" type="number" step="any"></div><div><label>${esc(t("from_lon"))}</label><input id="calcLon1" type="number" step="any"></div><div><label>${esc(t("to_lat"))}</label><input id="calcLat2" type="number" step="any"></div><div><label>${esc(t("to_lon"))}</label><input id="calcLon2" type="number" step="any"></div><button class="btn" data-action="calculate">${esc(t("calculate"))}</button></div><div id="calcResult" class="calc-result"></div>${renderGpxDetails()}</div>`;
+      document.getElementById("view-map").innerHTML=map;
+      if(liveMap) {
+        document.getElementById("map")?.replaceWith(liveMap);
+        if(activeView==="map")setTimeout(()=>{mapInstance?.invalidateSize();refreshMapWaypoints();},0);
+      }
+    }
+    function renderSettings() {
+      const profile=`<form class="card form-card" data-form="settings"><h3>${esc(t("vessel_profile"))}</h3><div class="grid">${PROFILE_FIELDS.map(f=>controlHTML(f,state.settings[f[0]],"settings")).join("")}</div><div class="form-actions"><button class="btn" type="submit">${esc(t("save_settings"))}</button></div></form>`;
+      const backup=`<div class="card"><h3>${esc(t("backup"))}</h3><p class="help">${esc(t("file_help"))}</p><div class="actions no-print"><button class="btn btn-ok" data-action="link-file">${esc(t("create_file"))}</button><button class="btn btn-ghost" data-action="open-file">${esc(t("open_file"))}</button><button class="btn btn-danger" data-action="unlink-file">${esc(t("unlink_file"))}</button></div><div class="actions no-print" style="margin-top:10px"><button class="btn" data-action="export-json">${esc(t("export_json"))}</button><label class="btn btn-ghost" style="margin:0;cursor:pointer">${esc(t("import_json"))}<input type="file" id="importFile" accept=".json,application/json" hidden></label><button class="btn btn-ghost" data-action="export-csv">${esc(t("export_csv"))}</button><button class="btn btn-blue" data-action="demo">${esc(t("demo_data"))}</button><button class="btn btn-danger" data-action="reset">${esc(t("reset_data"))}</button></div></div>`;
+      document.getElementById("view-settings").innerHTML=profile+backup;
+    }
+    function haversine(lat1,lon1,lat2,lon2) {
+      const rad=x=>x*Math.PI/180;const dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
+      const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+      return 3440.065*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+    }
+    function routeDistance() { return state.waypoints.slice(1).reduce((sum,w,i)=>sum+haversine(Number(state.waypoints[i].lat),Number(state.waypoints[i].lon),Number(w.lat),Number(w.lon)),0); }
+    function gpxRouteDistance() { return state.gpxRoute.slice(1).reduce((sum,w,i)=>sum+haversine(Number(state.gpxRoute[i].lat),Number(state.gpxRoute[i].lon),Number(w.lat),Number(w.lon)),0); }
+    function gpxRouteStatus() { return state.gpxRoute.length?`${state.gpxRouteName||t("imported_gpx_route")} · ${state.gpxRoute.length} ${t("route_points")} · ${gpxRouteDistance().toFixed(2)} NM`:t("no_gpx_route"); }
+    function formatGpxTime(value) {
+      const time=Date.parse(value||"");
+      return Number.isFinite(time)?new Date(time).toISOString().replace("T"," ").replace(/\.\d{3}Z$/," UTC"):"—";
+    }
+    function formatGpxDuration(milliseconds) {
+      const minutes=Math.floor(Math.max(0,milliseconds)/60000);
+      const parts=[[Math.floor(minutes/1440),t("gpx_day_unit")],[Math.floor(minutes%1440/60),t("gpx_hour_unit")],[minutes%60,t("gpx_minute_unit")]];
+      return parts.filter(([value])=>value>0).map(([value,unit])=>`${value} ${unit}`).join(" ")||`0 ${t("gpx_minute_unit")}`;
+    }
+    function analyzeGpxStops() {
+      const stops=[];let cluster=[];
+      const finishCluster=()=>{
+        if(cluster.length>=2) {
+          const first=cluster[0],last=cluster[cluster.length-1],duration=last.timestamp-first.timestamp;
+          if(duration>=5*60*1000)stops.push({name:cluster.find(point=>point.name)?.name||`${t("gpx_stop")} ${stops.length+1}`,lat:first.lat,lon:first.lon,elevation:first.elevation,arrival:first.time,departure:last.time,duration});
+        }
+        cluster=[];
+      };
+      state.gpxRoute.forEach(point=>{
+        const timestamp=Date.parse(point.time||"");
+        if(!Number.isFinite(timestamp)){finishCluster();return;}
+        const current={...point,timestamp};
+        if(!cluster.length){cluster.push(current);return;}
+        const first=cluster[0],previous=cluster[cluster.length-1];
+        if(current.segment!==previous.segment||timestamp<=previous.timestamp||haversine(Number(first.lat),Number(first.lon),Number(current.lat),Number(current.lon))>100/1852){finishCluster();cluster.push(current);return;}
+        cluster.push(current);
+      });
+      finishCluster();return stops;
+    }
+    function renderGpxDetails() {
+      if(!state.gpxRoute.length)return "";
+      const first=state.gpxRoute.find(point=>Number.isFinite(Date.parse(point.time||"")));
+      const last=[...state.gpxRoute].reverse().find(point=>Number.isFinite(Date.parse(point.time||"")));
+      const routeDuration=first&&last?Date.parse(last.time)-Date.parse(first.time):NaN;
+      const summary=`<p class="small muted">${esc(t("gpx_start_time"))}: ${esc(formatGpxTime(first?.time))} · ${esc(t("gpx_end_time"))}: ${esc(formatGpxTime(last?.time))} · ${esc(t("gpx_total_duration"))}: ${Number.isFinite(routeDuration)&&routeDuration>=0?esc(formatGpxDuration(routeDuration)):"—"}</p>`;
+      const hasTimestamps=state.gpxRoute.some(point=>Number.isFinite(Date.parse(point.time||"")));
+      if(!hasTimestamps) {
+        const rows=state.gpxRoute.map((point,index)=>`<tr><td>${esc(point.name||`${t("gpx_point")} ${index+1}`)}</td><td>${Number(point.lat).toFixed(5)}, ${Number(point.lon).toFixed(5)}</td><td>${point.elevation===""||point.elevation==null?"—":`${esc(point.elevation)} m`}</td></tr>`).join("");
+        return `<div class="card gpx-details" id="gpxDetails" style="margin:12px 0"><h3>${esc(t("gpx_details"))}</h3><p class="help">${esc(t("gpx_missing_times"))}</p><div class="table-wrap"><table><thead><tr><th>${esc(t("gpx_point"))}</th><th>${esc(t("gpx_coordinates"))}</th><th>${esc(t("gpx_elevation"))}</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+      }
+      const stops=analyzeGpxStops();
+      const rows=stops.map(stop=>`<tr><td>${esc(stop.name)}</td><td>${Number(stop.lat).toFixed(5)}, ${Number(stop.lon).toFixed(5)}</td><td>${esc(formatGpxTime(stop.arrival))}</td><td>${esc(formatGpxTime(stop.departure))}</td><td>${esc(formatGpxDuration(stop.duration))}</td><td>${stop.elevation===""||stop.elevation==null?"—":`${esc(stop.elevation)} m`}</td></tr>`).join("");
+      return `<div class="card gpx-details" id="gpxDetails" style="margin:12px 0"><h3>${esc(t("gpx_details"))}</h3>${summary}<h4>${esc(t("gpx_stops"))}</h4>${stops.length?`<div class="table-wrap"><table><thead><tr><th>${esc(t("gpx_stop"))}</th><th>${esc(t("gpx_coordinates"))}</th><th>${esc(t("gpx_arrival"))}</th><th>${esc(t("gpx_departure"))}</th><th>${esc(t("gpx_duration"))}</th><th>${esc(t("gpx_elevation"))}</th></tr></thead><tbody>${rows}</tbody></table></div>`:`<p class="muted small">${esc(t("gpx_no_stops"))}</p>`}</div>`;
+    }
+    function renderAll() {
+      if (!state) return;
+      document.getElementById("brandName").textContent=state.settings.vesselName || "YachtTrack";
+      renderDashboard();renderLogbook();renderRadio();renderCompass();
+      Object.keys(MODULES).forEach(module=>module==="people"?renderPeople():renderGeneric(module));
+      renderMapView();renderSettings();updateFileUI();
+      document.querySelectorAll(".nav-btn").forEach(btn=>btn.classList.toggle("active",btn.dataset.view===activeView));
+      document.querySelectorAll(".view").forEach(view=>view.classList.toggle("active",view.id==="view-"+activeView));
+      document.getElementById("pageTitle").textContent=t(TITLES[activeView]||"nav_dashboard");
+      document.getElementById("pageSub").textContent=t(SUBTITLES[activeView]||"offline_badge");
+    }
+    async function saveRecord(module, form) {
+      const data=new FormData(form);const record={};
+      for(const [key,value] of data.entries()) if(key!=="_id" && key!=="voyageId") record[key]=String(value).trim();
+      const id=String(data.get("_id")||"");
+      if(module==="settings") { state.settings={...state.settings,...record};await persist();showNotice(t("saved"));return; }
+      if(module==="radio-meta") { state.radioMeta={...state.radioMeta,...record};await persist();return; }
+      if(module==="logbook") {
+        const existing=state.voyages.find(v=>v.id===id);
+        record.id=id||uid();record.entries=existing?.entries||[];
+        state.voyages=id?state.voyages.map(v=>v.id===id?record:v):[record,...state.voyages];
+        await persist();return;
+      }
+      if(module==="log-entry") {
+        const voyage=state.voyages.find(v=>v.id===data.get("voyageId"));if(!voyage){showNotice(t("no_voyage"),true);return;}
+        if((record.lat!==""||record.lon!=="")&&!validateCoordinates(Number(record.lat),Number(record.lon))){showNotice(`${t("latitude")} −90..90; ${t("longitude")} −180..180`,true);return;}
+        if(id)voyage.entries=voyage.entries.map(entry=>entry.id===id?{...entry,...record,id}:entry);
+        else voyage.entries=[{...record,id:uid()},...voyage.entries];
+        await persist();return;
+      }
+      if(module==="compass") {
+        const bearingDiff=(a,b)=>((a-b+540)%360)-180;
+        record.gyroError=record.trueBearing!==""&&record.gyroBearing!==""?bearingDiff(Number(record.trueBearing),Number(record.gyroBearing)).toFixed(1):"";
+        record.standardError=record.trueBearing!==""&&record.standardBearing!==""?bearingDiff(Number(record.trueBearing),Number(record.standardBearing)).toFixed(1):"";
+      }
+      record.id=id||uid();
+      const target=module==="radio"?"radio":module==="compass"?"compass":MODULES[module]?.rows;
+      if(!target)throw new Error("Unknown record module: "+module);
+      if(id)state[target]=state[target].map(item=>item.id===id?{...item,...record}:item);else state[target]=[record,...state[target]];
+      editing={module:null,id:null};await persist();
+    }
+    function eraseRecord(module,id) {
+      if(!confirm(t("confirm_delete")))return;
+      if(module==="log-entry") state.voyages.forEach(v=>v.entries=v.entries.filter(e=>e.id!==id));
+      else if(module==="waypoint") state.waypoints=state.waypoints.filter((_,i)=>String(state.waypoints[i].id||i+1)!==id);
+      else if(module==="voyage") state.voyages=state.voyages.filter(v=>v.id!==id);
+      else {const target=module==="radio"?"radio":module==="compass"?"compass":MODULES[module]?.rows;if(target)state[target]=state[target].filter(r=>r.id!==id);}
+      persist().catch(error=>console.error("Could not save deleted record:",error));
+    }
+    function editRecord(module,id) {
+      const view=document.getElementById(module==="log-entry"?"view-logbook":"view-"+module);let row=null;
+      if(module==="log-entry") row=state.voyages.flatMap(v=>v.entries).find(r=>r.id===id);
+      else if(module==="radio")row=state.radio.find(r=>r.id===id);
+      else if(module==="compass")row=state.compass.find(r=>r.id===id);
+      else if(MODULES[module])row=state[MODULES[module].rows].find(r=>r.id===id);
+      if(!row)return;
+      const form=view.querySelector(`[data-form="${module}"]`);if(!form)return;
+      form.elements.namedItem("_id").value=id;
+      Object.entries(row).forEach(([key,value])=>{const input=form.elements.namedItem(key);if(input)input.value=value;});
+      if(module==="compass")updateCompassResult();
+      form.scrollIntoView({behavior:"smooth",block:"center"});
+    }
+    function addRadioTests(period) {
+      const now=new Date();const stamp=now.toISOString().slice(0,16);const watch="Master";
+      const tests=period==="daily"?[
+        [t("vhf_dsc"),t("test")],[t("inmarsat"),t("test")],[t("batteries"),t("test")]
+      ]:period==="weekly"?[[t("weekly_radio"),t("test")]]:[
+        [t("sart"),t("test")],[t("hand_vhf"),t("test")],[t("battery_connections"),t("test")]
+      ];
+      const meta=state.radioMeta;
+      state.radio=[...tests.map(([summaryRadio])=>({id:uid(),timeUTC:stamp,fromStation:`${t("equipment")} · GMDSS`,toStation:meta.vesselName||state.settings.vesselName,summaryRadio,signature:t("captain"),radioType:"test"})),...state.radio];
+      persist().then(()=>showNotice(t("test_added"))).catch(error=>console.error("Could not save periodic GMDSS tests:",error));
+    }
+    function validateCoordinates(lat,lon) { return Number.isFinite(lat)&&Number.isFinite(lon)&&lat>=-90&&lat<=90&&lon>=-180&&lon<=180; }
+    function addWaypoint(lat,lon,name) {
+      if(!validateCoordinates(lat,lon)){showNotice(`${t("latitude")} −90..90; ${t("longitude")} −180..180`,true);return;}
+      state.waypoints.push({id:uid(),name:name||`${t("waypoints")} ${state.waypoints.length+1}`,lat:Number(lat),lon:Number(lon)});
+      persist().catch(error=>console.error("Could not save route waypoint:",error));
+      if(mapInstance)refreshMapWaypoints();
+    }
+    function refreshMapWaypoints() {
+      if(!mapInstance||!window.L)return;
+      if(mapMarkers)mapMarkers.clearLayers();else mapMarkers=L.layerGroup().addTo(mapInstance);
+      state.waypoints.forEach(w=>L.marker([Number(w.lat),Number(w.lon)]).bindPopup(esc(w.name)).addTo(mapMarkers));
+      if(state.waypoints.length>=2)L.polyline(state.waypoints.map(w=>[Number(w.lat),Number(w.lon)]),{color:"#7c5cff",weight:3,dashArray:"6,6"}).addTo(mapMarkers);
+      if(state.gpxRoute.length>=2)L.polyline(state.gpxRoute.map(w=>[Number(w.lat),Number(w.lon)]),{color:"#22c55e",weight:4}).bindPopup(esc(state.gpxRouteName||t("imported_gpx_route"))).addTo(mapMarkers);
+      const routePoints=[...state.waypoints,...state.gpxRoute];
+      if(routePoints.length)mapInstance.fitBounds(routePoints.map(w=>[Number(w.lat),Number(w.lon)]),{padding:[25,25],maxZoom:8});
+      const dist=document.getElementById("routeDistance");if(dist)dist.textContent=routeDistance().toFixed(2)+" NM";
+      const gpxStatus=document.getElementById("gpxRouteStatus");if(gpxStatus)gpxStatus.textContent=gpxRouteStatus();
+    }
+    function showLastPositionOnMap() {
+      const entries=state.voyages.flatMap(v=>v.entries.map(e=>({...e,voyage:v}))).sort((a,b)=>(b.voyage.date||"").localeCompare(a.voyage.date||"")||(b.time||"").localeCompare(a.time||""));
+      const lastPosition=entries.find(e=>e.lat!==""&&e.lon!=="");
+      pendingMapCenter=lastPosition?[Number(lastPosition.lat),Number(lastPosition.lon)]:null;
+      switchView("map");
+      setTimeout(()=>{
+        document.getElementById("mapRouteSection")?.scrollIntoView({behavior:"smooth",block:"start"});
+        if(mapInstance&&pendingMapCenter)focusPendingMapCenter();
+      },0);
+    }
+    function focusPendingMapCenter() {
+      if(!mapInstance||!mapMarkers||!pendingMapCenter||!window.L)return;
+      const marker=L.marker(pendingMapCenter).bindPopup(esc(t("last_position"))).addTo(mapMarkers);
+      mapInstance.setView(pendingMapCenter,10);marker.openPopup();pendingMapCenter=null;
+    }
+    function loadMap() {
+      const message=document.getElementById("mapMessage");
+      if(!navigator.onLine){message.textContent=t("map_offline");return;}
+      if(window.L){
+        mapLoading=false;mapEnabled=true;
+        if(mapInstance&&mapInstance.getContainer()===document.getElementById("map")){mapInstance.invalidateSize();refreshMapWaypoints();return;}
+        initializeMap();return;
+      }
+      if(mapLoading)return;
+      mapLoading=true;
+      message.textContent=t("map_help");
+      const css=document.createElement("link");css.rel="stylesheet";css.href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";document.head.appendChild(css);
+      const script=document.createElement("script");script.src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+      script.onload=()=>{mapLoading=false;mapEnabled=true;initializeMap();};script.onerror=()=>{mapLoading=false;message.textContent=t("map_error");showNotice(t("map_error"),true);};document.head.appendChild(script);
+    }
+    function initializeMap() {
+      const mapEl=document.getElementById("map");if(!mapEl)return;
+      if(mapInstance){mapInstance.remove();mapInstance=null;mapMarkers=null;}
+      mapEl.innerHTML="";mapInstance=L.map(mapEl).setView([38.4,25.1],6);
+      const baseTiles=L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}",{maxZoom:13,attribution:"Tiles © Esri — Sources: GEBCO, NOAA, CHS, OSU, UNH, CSUMB, National Geographic, DeLorme, NAVTEQ, and Esri"}).addTo(mapInstance);
+      baseTiles.on("tileerror",()=>{const status=document.getElementById("mapMessage");if(status)status.textContent=t("map_tiles_error");});
+      L.tileLayer("https://tiles.openseamap.org/seamark/{z}/{x}/{y}.png",{maxZoom:18,opacity:.85,attribution:"© OpenSeaMap"}).addTo(mapInstance);
+      mapMarkers=L.layerGroup().addTo(mapInstance);refreshMapWaypoints();
+      if(pendingMapCenter)focusPendingMapCenter();
+      mapInstance.on("click",event=>addWaypoint(event.latlng.lat,event.latlng.lng));
+      const message=document.getElementById("mapMessage");if(message)message.textContent=t("map_ready");
+      setTimeout(()=>mapInstance.invalidateSize(),50);
+    }
+    function locate() {
+      if(!navigator.geolocation){showNotice(t("geolocation_error"),true);return;}
+      navigator.geolocation.getCurrentPosition(pos=>{const {latitude,longitude}=pos.coords;addWaypoint(latitude,longitude,"Current location");if(mapInstance)mapInstance.setView([latitude,longitude],10);},error=>{console.error("Geolocation failed:",error);showNotice(t("geolocation_error")+" "+error.message,true);},{enableHighAccuracy:true,timeout:12000});
+    }
+    function download(name,content,type) {
+      const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }
+    function exportJSON() { download("yachttrack-backup-"+today()+".json",JSON.stringify(state,null,2),"application/json"); }
+    function exportCSV() {
+      const records=[];
+      const add=(module,record,voyageId="")=>records.push({Module:module,VoyageID:voyageId,...record});
+      Object.entries(state).forEach(([key,value])=>{if(Array.isArray(value)){if(key==="voyages")value.forEach(v=>{const {entries,...header}=v;add(key,header);entries.forEach(e=>add("logbook-entry",e,v.id));});else value.forEach(r=>add(key,r));}else if(key==="settings"||key==="radioMeta")add(key,value);});
+      const columns=["Module","VoyageID",...new Set(records.flatMap(record=>Object.keys(record).filter(key=>key!=="Module"&&key!=="VoyageID")))];
+      const rows=[columns,...records.map(record=>columns.map(column=>record[column]===undefined?"":typeof record[column]==="object"?JSON.stringify(record[column]):record[column]))];
+      const csv=rows.map(row=>row.map(value=>`"${String(value??"").replace(/"/g,'""')}"`).join(",")).join("\r\n");
+      download("yachttrack-export-"+today()+".csv","\uFEFF"+csv,"text/csv;charset=utf-8");
+    }
+    async function importJSON(file) {
+      if(!file)return;
+      try { const imported=normalizeState(JSON.parse(await file.text()));state=imported;await persist();applyLanguage();showNotice(t("saved")); }
+      catch(error) { console.error("Could not import YachtTrack backup:",error);showNotice(t("import_error")+" "+error.message,true); }
+    }
+    async function importGPX(file) {
+      if(!file)return;
+      try {
+        const xml=await file.text(),gpxDocument=new DOMParser().parseFromString(xml,"application/xml");
+        if(gpxDocument.getElementsByTagName("parsererror").length)throw new Error(t("gpx_invalid"));
+        const elements=name=>Array.from(gpxDocument.getElementsByTagNameNS("*",name));
+        const routePoints=elements("rtept"),trackPoints=elements("trkpt"),trackSegments=elements("trkseg"),segmentByPoint=new Map();
+        trackSegments.forEach((segment,index)=>Array.from(segment.getElementsByTagNameNS("*","trkpt")).forEach(point=>segmentByPoint.set(point,index)));
+        const points=trackPoints.length?trackPoints:routePoints.length?routePoints:elements("wpt");
+        if(points.length<2)throw new Error(t("gpx_invalid"));
+        const route=points.map((point,index)=>{
+          const latText=point.getAttribute("lat"),lonText=point.getAttribute("lon"),lat=Number(latText),lon=Number(lonText);
+          if(latText===null||lonText===null||!validateCoordinates(lat,lon))throw new Error(t("gpx_invalid"));
+          const name=Array.from(point.getElementsByTagNameNS("*","name"))[0]?.textContent?.trim();
+          const elevationText=Array.from(point.getElementsByTagNameNS("*","ele"))[0]?.textContent?.trim()||"";
+          const timeText=Array.from(point.getElementsByTagNameNS("*","time"))[0]?.textContent?.trim()||"";
+          const timestamp=Date.parse(timeText);
+          return {lat,lon,name:name||"",elevation:elevationText!==""&&Number.isFinite(Number(elevationText))?Number(elevationText):"",time:Number.isFinite(timestamp)?new Date(timestamp).toISOString():"",segment:segmentByPoint.get(point)??0};
+        });
+        state.gpxRoute=route;state.gpxRouteName=file.name.replace(/\.(gpx|xml)$/i,"")||t("imported_gpx_route");
+        if(mapInstance)refreshMapWaypoints();
+        await persist();
+        renderAll();
+        showNotice(t("gpx_imported"));
+      } catch(error) {
+        console.error("Could not import GPX route:",error);
+        showNotice(t("gpx_import_error")+" "+error.message,true);
+      } finally {
+        const input=document.getElementById("gpxFile");if(input)input.value="";
+      }
+    }
+    async function clearGpxRoute() {
+      state.gpxRoute=[];state.gpxRouteName="";
+      renderAll();
+      if(mapInstance)refreshMapWaypoints();
+      try { await persist(); }
+      catch(error) { console.error("Could not clear GPX route:",error);showNotice("Could not clear GPX route: "+error.message,true); }
+    }
+    function exportGPX() {
+      const points=state.waypoints.map(w=>`  <wpt lat="${Number(w.lat)}" lon="${Number(w.lon)}"><name>${escapeHTML(w.name||t("waypoints"))}</name></wpt>`).join("\n");
+      const routes=[];
+      if(state.waypoints.length)routes.push(`  <rte><name>${escapeHTML(state.settings.vesselName||"YachtTrack Route")}</name>\n${state.waypoints.map(w=>`    <rtept lat="${Number(w.lat)}" lon="${Number(w.lon)}"><name>${escapeHTML(w.name||t("waypoints"))}</name></rtept>`).join("\n")}\n  </rte>`);
+      if(state.gpxRoute.length)routes.push(`  <rte><name>${escapeHTML(state.gpxRouteName||t("imported_gpx_route"))}</name>\n${state.gpxRoute.map(w=>`    <rtept lat="${Number(w.lat)}" lon="${Number(w.lon)}">${w.elevation===""||w.elevation==null?"":`<ele>${escapeHTML(w.elevation)}</ele>`}${w.time?`<time>${escapeHTML(w.time)}</time>`:""}<name>${escapeHTML(w.name||t("waypoints"))}</name></rtept>`).join("\n")}\n  </rte>`);
+      download("yachttrack-route-"+today()+".gpx",`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="YachtTrack" xmlns="http://www.topografix.com/GPX/1/1">\n${[...routes,points].filter(Boolean).join("\n")}\n</gpx>`,"application/gpx+xml");
+    }
+    function loadDemo() {
+      const demo=emptyState(state.settings.lang);
+      const copy=I18N.demo[state.settings.lang] || I18N.demo.en;
+      demo.settings={...state.settings,vesselName:"Aegean Star",flag:"TR",imoMmsi:"271000001",callSign:"TCAS1",registration:"TR-IST-2024",homePort:"İzmir",loa:"14.2",currency:"EUR"};
+      const dateAt=offset=>{const d=new Date(`${today()}T12:00:00`);d.setDate(d.getDate()+offset);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;};
+      const routes=[
+        {from:"İzmir",to:"Kuşadası",start:[38.42,26.72],end:[37.86,27.25],course:190},
+        {from:"Kuşadası",to:"Bodrum",start:[37.86,27.25],end:[37.03,27.43],course:165},
+        {from:"Bodrum",to:"Kos",start:[37.03,27.43],end:[36.89,27.29],course:225},
+        {from:"Kos",to:"Rodos",start:[36.89,27.29],end:[36.45,28.22],course:125},
+        {from:"Rodos",to:"Marmaris",start:[36.45,28.22],end:[36.85,28.27],course:355}
+      ];
+      const captains=["Deniz Yılmaz","Selin Demir","Mert Kaya","Ece Aydın","Can Arslan"];
+      const crewNames=["Ada Şahin","Emre Koç","Lara Çelik","Bora Tunç","Duru Aksoy"];
+      const positions=routes.map(route=>({name:route.to,lat:route.end[0],lon:route.end[1]}));
+      demo.radioMeta={vesselName:"Aegean Star",callSign:"TCAS1",mmsi:"271000001",pageNo:"1",voyageFrom:"İzmir",voyageTo:"Marmaris"};
+      demo.voyages=routes.map((route,index)=>{
+        const date=dateAt(index-4);
+        const entries=Array.from({length:5},(_,pointIndex)=>{
+          const fraction=(pointIndex+1)/5;
+          const lat=route.start[0]+(route.end[0]-route.start[0])*fraction;
+          const lon=route.start[1]+(route.end[1]-route.start[1])*fraction;
+          const prevFraction=pointIndex/5;
+          const prevLat=route.start[0]+(route.end[0]-route.start[0])*prevFraction;
+          const prevLon=route.start[1]+(route.end[1]-route.start[1])*prevFraction;
+          return {id:uid(),time:`${String(7+pointIndex*2).padStart(2,"0")}:00`,lat:lat.toFixed(4),lon:lon.toFixed(4),course:String((route.course+pointIndex*2)%360),
+            speed:(5.2+pointIndex*.3).toFixed(1),windDirection:["NW","W","SW","N","NE"][index],windKn:String(8+pointIndex),
+            seaVisibility:copy.seaVisibility[pointIndex],
+            barometer:String(1016-index-pointIndex),sailingHours:(pointIndex*.4).toFixed(1),engineHours:"1.0",
+            distanceNM:haversine(prevLat,prevLon,lat,lon).toFixed(1),
+            notes:copy.logNotes[pointIndex]};
+        });
+        return {id:uid(),boatName:"Aegean Star",registrationNo:"TR-IST-2024",date,captain:captains[index],departurePort:route.from,
+          departureTime:"06:30",arrivalPort:route.to,crewCount:String(4+index%2),weatherSource:copy.weatherSources[index],
+          weatherTime:"06:00",entries};
+      });
+      demo.radio=Array.from({length:5},(_,index)=>({id:uid(),timeUTC:new Date(`${dateAt(index-4)}T${String(8+index).padStart(2,"0")}:15:00Z`).toISOString().slice(0,16),
+        fromStation:["Ch 16 VHF","2182 kHz MF","Inmarsat-C","Ch 70 DSC","Ch 16 VHF"][index],
+        toStation:copy.radioStations[index],
+        summaryRadio:copy.radioSummaries[index],
+        signature:[copy.masterSignature,"C/O","2/O","3/O",copy.masterSignature][index],radioType:["routine","test","safety","routine","test"][index]}));
+      demo.compass=Array.from({length:5},(_,index)=>{
+        const trueBearing=48+index*37,gyroBearing=trueBearing-2,standardBearing=trueBearing-5;
+        return {id:uid(),date:dateAt(index-4),gmt:`${String(9+index).padStart(2,"0")}:30`,
+          position:`${positions[index].lat.toFixed(3)}, ${positions[index].lon.toFixed(3)}`,shipHead:["gyro","standard","steering","gyro","standard"][index],
+          bearingType:"true",trueBearing:String(trueBearing),gyroBearing:String(gyroBearing),standardBearing:String(standardBearing),
+          gyroError:"2.0",standardError:"5.0",object:["sun","lighthouse","star","sun","lighthouse"][index]};
+      });
+      demo.environment=Array.from({length:5},(_,index)=>({id:uid(),date:dateAt(index-4),time:`${String(10+index).padStart(2,"0")}:20`,
+        location:routes[index].from,category:["plastic","food","oily","bilge","grey"][index],
+        operation:["delivery","delivery","disposal","discharge","discharge"][index],quantity:String([3,5,2,18,24][index]),
+        unit:["kg","kg","L","L","m³"][index],receipt:`DEMO-ENV-${String(index+1).padStart(3,"0")} · ${copy.environmentReceipt}`}));
+      demo.engine=[
+        {equipment:"main_engine",hours:"1240",fuelOil:"85",nextService:"1300"},
+        {equipment:"generator",hours:"498",fuelOil:"32",nextService:"500"},
+        {equipment:"watermaker",hours:"870",fuelOil:"0",nextService:"900"},
+        {equipment:"other",hours:"60",fuelOil:"0",nextService:"60"},
+        {equipment:"main_engine",hours:"1252",fuelOil:"64",nextService:"1300"}
+      ].map((item,index)=>({id:uid(),date:dateAt(index-4),...item,tempPressure:copy.engineNotes[index][0],summary:copy.engineNotes[index][1]}));
+      demo.safety=[
+        {type:"fire",validUntil:dateAt(18)},
+        {type:"mob",validUntil:dateAt(75)},
+        {type:"insurance",validUntil:dateAt(-6)},
+        {type:"document",validUntil:dateAt(12)},
+        {type:"flares",validUntil:dateAt(240)}
+      ].map((item,index)=>({id:uid(),date:dateAt(index-4),...item,statusNote:copy.safetyNotes[index]}));
+      demo.port=[
+        ["İzmir","transit","A-12"],
+        ["Kuşadası","customs","B-04"],
+        ["Bodrum","pilot","C-08"],
+        ["Kos","provisions","M-03"],
+        ["Rodos","cargo","D-15"]
+      ].map((item,index)=>({id:uid(),portName:item[0],inTime:`${dateAt(index-4)}T${String(8+index).padStart(2,"0")}:00`,
+        outTime:`${dateAt(index-4)}T${String(11+index).padStart(2,"0")}:30`,berth:item[2],operation:item[1],
+        fee:String([45,32,80,125,95][index]),currency:"EUR",notes:copy.portNotes[index]}));
+      demo.people=[
+        ["captain","Deniz Yılmaz",copy.nationalities.turkish,"DEMO-ID-001","+90 555 000 0101"],
+        ["crew_role","Selin Demir",copy.nationalities.turkish,"DEMO-ID-002","+90 555 000 0102"],
+        ["crew_role","Mert Kaya",copy.nationalities.turkish,"DEMO-ID-003","+90 555 000 0103"],
+        ["crew_role","Ece Aydın",copy.nationalities.greek,"DEMO-ID-004","+30 690 000 0104"],
+        ["passenger_role","Lara Çelik",copy.nationalities.turkish,"DEMO-ID-005","+90 555 000 0105"]
+      ].map((person,index)=>({id:uid(),role:person[0],name:person[1],nationality:person[2],passport:person[3],
+        birth:`${1982+index*4}-0${index+1}-15`,joinDate:dateAt(index===3?-10:-4),joinPort:routes[Math.min(index,4)].from,
+        leaveDate:dateAt(index===3?-1:4+index),leavePort:index===3?"Kuşadası":routes[Math.min(index,4)].to,emergency:person[4]}));
+      demo.waypoints=positions.map((point,index)=>({id:uid(),name:point.name,lat:point.lat,lon:point.lon}));
+      demo.demoData=buildDemoMetadata(demo,demo.settings.lang);
+      state=demo;persist().catch(error=>console.error("Could not save Aegean demo data:",error));switchView("dashboard");
+    }
+    async function resetData() {
+      if(!confirm(t("confirm_reset")))return;
+      const language=state.settings.lang;state=emptyState(language);
+      try { await persist(); }
+      catch(error) { console.error("Could not persist reset:",error);showNotice("Reset was not fully saved. "+error.message,true); }
+    }
+    function switchView(view) {
+      activeView=view;renderAll();
+      if(view==="map") {
+        if(navigator.onLine&&!mapEnabled)loadMap();
+        else if(mapInstance){mapInstance.invalidateSize();refreshMapWaypoints();}
+      }
+    }
+    function actionClick(action,element) {
+      const module=element.dataset.module,id=element.dataset.id;
+      if(action==="edit")editRecord(module,id);
+      else if(action==="delete")eraseRecord(module,id);
+      else if(action==="delete-voyage")eraseRecord("voyage",id);
+      else if(action==="select-voyage"){selectedVoyageId=id;const select=document.getElementById("voyageSelect");if(select)select.value=id;renderLogbook();}
+      else if(action==="edit-voyage"){
+        const voyage=state.voyages.find(v=>v.id===id),form=document.querySelector('#view-logbook [data-form="logbook"]');
+        if(voyage&&form){form.elements.namedItem("_id").value=voyage.id;Object.entries(voyage).forEach(([key,value])=>{const input=form.elements.namedItem(key);if(input)input.value=value;});form.scrollIntoView({behavior:"smooth",block:"center"});}
+      }
+      else if(action==="radio-test")addRadioTests(element.dataset.period);
+      else if(action==="link-file")linkFile(false);
+      else if(action==="open-file")linkFile(true);
+      else if(action==="unlink-file")unlinkFile();
+      else if(action==="export-json")exportJSON();
+      else if(action==="export-csv")exportCSV();
+      else if(action==="demo")loadDemo();
+      else if(action==="reset")resetData();
+      else if(action==="print")window.print();
+      else if(action==="print-people"){activeView="people";renderAll();window.print();}
+      else if(action==="load-map")loadMap();
+      else if(action==="show-last-position")showLastPositionOnMap();
+      else if(action==="clear-gpx")clearGpxRoute();
+      else if(action==="locate")locate();
+      else if(action==="gpx")exportGPX();
+      else if(action==="add-waypoint"){const latInput=document.getElementById("wpLat").value,lonInput=document.getElementById("wpLon").value,lat=latInput===""?NaN:Number(latInput),lon=lonInput===""?NaN:Number(lonInput);addWaypoint(lat,lon);document.getElementById("wpLat").value="";document.getElementById("wpLon").value="";}
+      else if(action==="calculate"){const inputs=["calcLat1","calcLon1","calcLat2","calcLon2"].map(id=>document.getElementById(id).value),vals=inputs.map(value=>value===""?NaN:Number(value));if(!validateCoordinates(vals[0],vals[1])||!validateCoordinates(vals[2],vals[3])){document.getElementById("calcResult").textContent=`${t("latitude")} −90..90; ${t("longitude")} −180..180`;return;}document.getElementById("calcResult").textContent=haversine(...vals).toFixed(2)+" NM";}
+    }
+    document.addEventListener("click",event=>{
+      const langButton=event.target.closest(".lang-btn");if(langButton){setLanguage(langButton.dataset.lang);return;}
+      const nav=event.target.closest(".nav-btn");if(nav){switchView(nav.dataset.view);return;}
+      const button=event.target.closest("[data-action]");if(button)actionClick(button.dataset.action,button);
+    });
+    document.addEventListener("submit",event=>{
+      const form=event.target.closest("form[data-form]");if(!form)return;event.preventDefault();
+      saveRecord(form.dataset.form,form).catch(error=>{console.error("Could not save YachtTrack record:",error);showNotice("Could not save record: "+error.message,true);});
+    });
+    document.addEventListener("reset",event=>{const form=event.target.closest("form[data-form]");if(form)setTimeout(()=>{const idInput=form.querySelector('[name="_id"]');if(idInput)idInput.value="";if(form.dataset.form==="compass")updateCompassResult();},0);});
+    document.addEventListener("change",event=>{if(event.target.id==="importFile")importJSON(event.target.files[0]);else if(event.target.id==="gpxFile")importGPX(event.target.files[0]);});
+    document.addEventListener("input",event=>{if(event.target.id==="compass-trueBearing"||event.target.id==="compass-gyroBearing"||event.target.id==="compass-standardBearing")updateCompassResult();});
+    window.addEventListener("online",()=>{if(document.getElementById("mapMessage")){document.getElementById("mapMessage").textContent=t("online_status")+" · "+t("map_help");if(activeView==="map"&&!mapEnabled)loadMap();}});
+    window.addEventListener("offline",()=>{if(document.getElementById("mapMessage"))document.getElementById("mapMessage").textContent=t("map_offline");});
+    state=loadState();
+    if(!localStorage.getItem(STORAGE_KEY) || (!state.voyages.length && !state.radio.length && !state.people.length)){
+      loadDemo();
+    } else {
+      applyLanguage();
+    }
+    restoreHandle();
+    if(activeView==="map"&&navigator.onLine&&!mapEnabled)loadMap();
+  </script>
+</body>
+</html>
